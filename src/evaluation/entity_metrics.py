@@ -82,7 +82,6 @@ def evaluate_dataset(all_examples , all_predicted_mentions):
 
 
 
-        
 
 def helper(tokens,bio_tags,predicted_mentions):
     gold_mentions = bio_to_mention_conv(tokens=tokens,tags=bio_tags)
@@ -91,15 +90,15 @@ def helper(tokens,bio_tags,predicted_mentions):
 
     return metrics
 
-
-print(helper(tokens=["Apple", "hired", "John", "Smith", "in", "Dublin", "."], bio_tags= ["B-ORG","O","B-PER","I-PER","O","B-LOC", "O"], predicted_mentions =  [("ORG", "Apple"), ("PER", "John Smith"), ("LOC", "Dublin"), ("MISC", "German")]))
-print(helper(tokens=["Apple", "hired", "John", "Smith", "in", "Dublin", "."], bio_tags= ["B-ORG","O","B-PER","I-PER","O","B-LOC", "O"], predicted_mentions =  [("ORG", "Apple"), ("PER", "John Smith"), ("LOC", "Dublin")]))
-print(helper(tokens=["Apple", "hired", "John", "Smith", "in", "Dublin", "."], bio_tags= ["B-ORG","O","B-PER","I-PER","O","B-LOC", "O"], predicted_mentions =  [("ORG", "Apple"), ("PER", "John Smith")]))
-print(helper(tokens=["Apple", "hired", "John", "Smith", "in", "Dublin", "."], bio_tags= ["B-ORG","O","B-PER","I-PER","O","B-LOC", "O"], predicted_mentions =  [("ORG", "Apple"), ("ORG", "John Smith"), ("LOC", "Dublin")]))
-print(helper(tokens=["Apple", "hired", "John", "Smith", "in", "Dublin", "."], bio_tags= ["B-ORG","O","B-PER","I-PER","O","B-LOC", "O"], predicted_mentions =  []))
-print(helper(tokens=["Elon", "Musk", "founded", "SpaceX", "in", "2002", "."], bio_tags=["B-PER", "I-PER", "O", "B-ORG", "O", "O", "O"], predicted_mentions=[("PER","Elon Musk"), ("PER", "SpaceX")]) )
-print(helper(tokens=["Elon", "Musk", "founded", "SpaceX", "in", "2002", "."], bio_tags=["B-PER", "I-PER", "O", "B-ORG", "O", "O", "O"], predicted_mentions=[("PER","Elon Musk"), ("ORG", "SpaceX")]) )
-print(helper(tokens=["The", "conference", "will", "be", "held", "in", "Paris", "on", "Monday", "."],bio_tags=["O", "O", "O", "O", "O", "O", "B-LOC", "O", "B-DATE", "O"], predicted_mentions=[("ORG","Conference"),("LOC","Paris"),("ORG","Paris"),("DATE","MONDAY")]))
-print(helper(tokens=["The", "conference", "will", "be", "held", "in", "Paris", "on", "Monday", "."],bio_tags=["O", "O", "O", "O", "O", "O", "B-LOC", "O", "B-DATE", "O"], predicted_mentions=[("ORG","Conference"),("LOC","Paris"),("ORG","Paris"),("DATE","Monday")]))
-print(helper(tokens=["The", "conference", "will", "be", "held", "in", "Paris", "on", "Monday", "."],bio_tags=["O", "O", "O", "O", "O", "O", "B-LOC", "O", "B-DATE", "O"], predicted_mentions=[("LOC","Paris"),("DATE","Monday")]))
+if __name__ == "__main__":
+    print(helper(tokens=["Apple", "hired", "John", "Smith", "in", "Dublin", "."], bio_tags= ["B-ORG","O","B-PER","I-PER","O","B-LOC", "O"], predicted_mentions =  [("ORG", "Apple"), ("PER", "John Smith"), ("LOC", "Dublin"), ("MISC", "German")]))
+    print(helper(tokens=["Apple", "hired", "John", "Smith", "in", "Dublin", "."], bio_tags= ["B-ORG","O","B-PER","I-PER","O","B-LOC", "O"], predicted_mentions =  [("ORG", "Apple"), ("PER", "John Smith"), ("LOC", "Dublin")]))
+    print(helper(tokens=["Apple", "hired", "John", "Smith", "in", "Dublin", "."], bio_tags= ["B-ORG","O","B-PER","I-PER","O","B-LOC", "O"], predicted_mentions =  [("ORG", "Apple"), ("PER", "John Smith")]))
+    print(helper(tokens=["Apple", "hired", "John", "Smith", "in", "Dublin", "."], bio_tags= ["B-ORG","O","B-PER","I-PER","O","B-LOC", "O"], predicted_mentions =  [("ORG", "Apple"), ("ORG", "John Smith"), ("LOC", "Dublin")]))
+    print(helper(tokens=["Apple", "hired", "John", "Smith", "in", "Dublin", "."], bio_tags= ["B-ORG","O","B-PER","I-PER","O","B-LOC", "O"], predicted_mentions =  []))
+    print(helper(tokens=["Elon", "Musk", "founded", "SpaceX", "in", "2002", "."], bio_tags=["B-PER", "I-PER", "O", "B-ORG", "O", "O", "O"], predicted_mentions=[("PER","Elon Musk"), ("PER", "SpaceX")]) )
+    print(helper(tokens=["Elon", "Musk", "founded", "SpaceX", "in", "2002", "."], bio_tags=["B-PER", "I-PER", "O", "B-ORG", "O", "O", "O"], predicted_mentions=[("PER","Elon Musk"), ("ORG", "SpaceX")]) )
+    print(helper(tokens=["The", "conference", "will", "be", "held", "in", "Paris", "on", "Monday", "."],bio_tags=["O", "O", "O", "O", "O", "O", "B-LOC", "O", "B-DATE", "O"], predicted_mentions=[("ORG","Conference"),("LOC","Paris"),("ORG","Paris"),("DATE","MONDAY")]))
+    print(helper(tokens=["The", "conference", "will", "be", "held", "in", "Paris", "on", "Monday", "."],bio_tags=["O", "O", "O", "O", "O", "O", "B-LOC", "O", "B-DATE", "O"], predicted_mentions=[("ORG","Conference"),("LOC","Paris"),("ORG","Paris"),("DATE","Monday")]))
+    print(helper(tokens=["The", "conference", "will", "be", "held", "in", "Paris", "on", "Monday", "."],bio_tags=["O", "O", "O", "O", "O", "O", "B-LOC", "O", "B-DATE", "O"], predicted_mentions=[("LOC","Paris"),("DATE","Monday")]))
 

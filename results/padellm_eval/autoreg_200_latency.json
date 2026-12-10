@@ -1,0 +1,13 @@
+{
+  "num_sentences": 200,
+  "num_runs": 3,
+  "num_warmup": 5,
+  "max_new_tokens": 128,
+  "avg_latency_ms": 1278.6242288899955,
+  "std_latency_ms": 5.64764709808721,
+  "latency_per_run_ms": [
+    1272.148897309985,
+    1281.192209349997,
+    1282.5315800100043
+  ]
+}

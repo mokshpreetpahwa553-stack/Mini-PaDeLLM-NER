@@ -97,7 +97,8 @@ def build_training_examples(tokenizer,input_text,task_text,output_text,max_lengt
 
     ''' Create labels for the loss:
     Every prompt token gets -100, so the loss ignores it, as tokens with id -100 are ignored while calculating loss.
-    Every output/target token keeps its real token ID,so the model is trained to predict it.
+    Every output/target token keeps its real token
+     ID,so the model is trained to predict it.
     output_ids already ends with EOS, so the model also learns when to stop.
     This implements loss only on the output tokens.
     '''

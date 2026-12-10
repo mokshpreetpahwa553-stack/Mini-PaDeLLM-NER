@@ -208,7 +208,7 @@ def main():
     gradient_accumulation_steps=1,
     learning_rate=1e-4,
     logging_steps=1,
-    save_steps=50,
+    save_steps=5000,
     save_strategy="steps",
     report_to=[],
     remove_unused_columns=False,

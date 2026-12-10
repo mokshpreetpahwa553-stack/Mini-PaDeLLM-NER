@@ -24,6 +24,37 @@ Reproduce the core PaDeLLM-NER pipeline at a scale feasible using free GPU resou
 - 7B-parameter model experiments
 - Chinese-language experiments
 
+## Results summary
+
+All models are TinyLlama-1.1B-Chat-v1.0 with LoRA (r = 8), trained on the
+full CoNLL-2003 training split for 2 epochs.
+
+### Dev set (3,250 sentences)
+
+| Method | Precision | Recall | F1 | Count match |
+|---|---|---|---|---|
+| AutoReg-Struct | 94.46 | 92.46 | **93.45** | 95.1% |
+| PaDeLLM | 93.55 | 90.49 | **91.99** | 92.4% |
+
+### Latency (first 200 dev sentences, Colab T4, mean of 3 runs)
+
+| Method | F1 | Latency (ms / sentence) | Speedup vs AutoReg |
+|---|---|---|---|
+| AutoReg-Struct | 96.56 | 1278.6 | 1.00× |
+| PaDeLLM-Batch | 93.25 | 369.8 | **3.46×** |
+| PaDeLLM-Multi | 93.25 | 259.9 | **4.92×** |
+
+In short:
+
+- PaDeLLM is about 3.5× faster than AutoReg-Struct on one GPU (Batch), and
+  about 4.9× faster when every sequence runs in parallel (Multi).
+- The cost is about 1.5 F1 points on the full dev set. Precision stays close,
+  but recall is lower, because the counter sometimes predicts too few
+  mentions and those mentions are never generated.
+
+Full details are in "PaDeLLM Evaluation on Dev" and "Latency Harness" below.
+Every run is also recorded in `results/results.csv`.
+
 ## Repository structure
 
 ```text
@@ -362,6 +393,10 @@ prompts.
 The end-to-end pipeline works correctly. It connects count prediction,
 mention prompt construction, mention generation, and JSON output.
 
+This was the first version of the pipeline, run with the overfit adapters.
+The final version, with the fully trained adapters and evaluation on the
+whole dev set, is described in "PaDeLLM Evaluation on Dev" below.
+
 ## PaDeLLM NER Counting Pipeline
 Today, the project was separated into individual training and inference
 scripts for two LoRA adapted TinyLlama components:
@@ -372,11 +407,12 @@ scripts for two LoRA adapted TinyLlama components:
 The overall pipeline is:
 
 CoNLL sentence
--> Data-builder adapter
--> Entity mentions / structured output
 -> Counter adapter
--> Predicted entity counts
--> Comparison with gold counts
+-> Predicted count for each label (ORG, PER, MISC, LOC)
+-> Data-builder adapter, one prompt for each predicted mention
+-> Entity mentions
+-> Deduplication
+-> Comparison with gold mentions and gold counts
 
 ## Scripts Prepared
 
@@ -429,15 +465,19 @@ load_dataset("lhoestq/conll2003", split="validation")
 The validation split is not used during training.
 
 ## Deduplication
-Deduplication is applied after inference in the end-to-end evaluation
-pipeline.
+Deduplication is applied after Step 2 in the end-to-end pipeline,
+separately for each sentence.
 
-After generating predictions for the first 20 validation examples,
-duplicate prediction records are removed before further analysis or
-evaluation.
+If the same mention text is predicted under different labels, for
+example "German" as MISC and as ORG, I keep only the label whose
+prediction has the highest probability.
 
-This prevents identical prediction entries from being counted multiple
-times in later evaluation or inspection.
+If the same mention text is predicted more than once under the same
+label, I keep all of them, because a sentence can contain the same
+entity twice. For example, "Germany beat Germany" has two LOC mentions.
+
+The probability of a prediction is the average token probability, up
+to and including the first EOS token.
 
 ## Model and LoRA Configuration
 
@@ -480,6 +520,16 @@ max_new_tokens = 16
 
 The counter needs only a small number of generated tokens because its
 expected output is a count.
+
+End-to-end pipeline (`src/inference/infer_padellm_end_to_end.py`):
+
+max_new_tokens = 32 (both steps)
+batch_size = 32
+
+Generation stops at the EOS token, so a larger limit does not slow
+down short outputs. I use 32 because some mentions are long. The
+longest training mention has 10 words, and rare names are split into
+several tokens each.
 
 ## Important Design Decision
 
@@ -676,3 +726,163 @@ The paper reports 91.87 F1 for AutoReg-Struct, but that is a 7B model on the **t
 ### Deviations from the paper (so far)
 - 1.1B model with LoRA, not a 7B full fine-tune
 - `max_new_tokens=128` (paper allows 512)
+
+
+## PaDeLLM Full Training
+
+After the overfit tests passed, I trained both PaDeLLM adapters on the full CoNLL-2003 training split.
+
+| Setting | Counter | Data builder (mention generation) |
+|---|---|---|
+| Training examples | 56,164 (14,041 sentences × 4 labels) | 23,499 (one per gold mention) |
+| Epochs | 2 | 2 |
+| Training steps | 112,328 | 46,998 |
+| Average loss, first 1,000 steps | 0.494 | 0.535 |
+| Average loss, last 2,000 steps | 0.049 | 0.069 |
+| Adapter folder | `results/training_padellm_counter` | `results/training_padellm_data_builder/tinyllama_padellm_v1` |
+
+Both use the same base model and LoRA settings as AutoReg-Struct (TinyLlama-1.1B-Chat-v1.0, r = 8, alpha = 16, `q_proj` and `v_proj`).
+
+The data builder is only trained on mentions that exist. It never sees a "there is no 3rd ORG mention" example, so it depends on the counter to decide how many mentions to ask for.
+
+I checked that the adapter in each top-level folder is identical to the final checkpoint (`checkpoint-112328` and `checkpoint-46998`), so the evaluation uses the end-of-training weights.
+
+
+## PaDeLLM Evaluation on Dev
+
+### Count accuracy
+
+I measure count accuracy against gold counts from the BIO tags in three ways:
+
+- **Label count accuracy:** for each (sentence, label) pair, is the predicted count exactly right? 4 per sentence.
+- **Sentence count accuracy:** are all 4 label counts right for the sentence?
+- **Final mention count match:** after generation and deduplication, does the number of final mentions equal the number of gold mentions? This is the same definition as "count match" for AutoReg-Struct, so the two can be compared directly.
+
+A count output that is not an integer counts as wrong.
+
+### Command
+
+```bash
+python -m src.inference.infer_padellm_end_to_end --mode batch --num_runs 1 --output_path results/padellm_dev_full.json
+```
+
+The adapter paths are the defaults in the script. Decoding is greedy, with `max_new_tokens = 32` and batch size 32.
+
+### Results (dev, 3,250 sentences)
+
+| Metric | AutoReg-Struct | PaDeLLM |
+|---|---|---|
+| Precision | 94.46 | 93.55 |
+| Recall | 92.46 | 90.49 |
+| **F1** | **93.45** | **91.99** |
+| TP / FP / FN | 5494 / 322 / 448 | 5377 / 371 / 565 |
+| Final mention count match | 95.1% | 92.4% |
+| Label count accuracy | – | 96.5% (12,542 / 13,000) |
+| Sentence count accuracy (all 4 labels) | – | 89.3% |
+
+### Sanity checks
+
+- TP + FN = 5,942, the standard number of gold mentions in CoNLL-2003 dev.
+- 13,000 count prompts = 3,250 sentences × 4 labels.
+- 5,748 saved predictions = TP + FP.
+
+### What I found
+
+**1. PaDeLLM is 1.5 F1 points below AutoReg-Struct on dev.** Precision is almost the same (93.55 vs 94.46). The gap is mostly recall (90.49 vs 92.46).
+
+**2. The lost recall comes from the counter.** The counter gets 96.5% of individual label counts right, but only 89.3% of sentences have all four counts right. When the counter predicts too few mentions, those mentions are never asked for, so they can never be recovered later in the pipeline.
+
+
+## Latency Harness
+
+### Protocol
+
+I followed the PaDeLLM paper's protocol:
+
+- I time only the `model.generate(...)` call. Tokenization, decoding, parsing, deduplication and scoring are not timed.
+- I call `torch.cuda.synchronize()` before starting the timer and after `generate` finishes. GPU calls return before the GPU has finished, so without this the timer would measure how long it took to queue the work, not to do it.
+- I warm up on the first 5 sentences and throw away their timings, because the first GPU calls are slow.
+- I run the same sentences 3 times and report the mean and standard deviation of the per-sentence latency. F1 is computed from the first run only, because greedy decoding gives the same outputs every time.
+- All methods use the first 200 dev sentences, the same Colab T4 GPU, the same session and fp32.
+
+### PaDeLLM: Batch vs Multi
+
+Both modes run the same models with the same prompts, so they give the same predictions and the same F1. They only differ in how prompts are sent to the GPU and how latency is measured.
+
+**Batch (real batching on one GPU).** All 4 count prompts go in one `generate` call. Then all mention prompts of the sentence go in a second call.
+
+```text
+latency = time(count call) + time(mention call)
+```
+
+**Multi (simulated: every sequence on its own GPU).** Every prompt runs alone with batch size 1 and is timed separately. Each label is its own chain: its count, then its mentions. All chains run in parallel, so the sentence is finished when the slowest chain finishes.
+
+```text
+latency = max over labels of ( count time + slowest mention time of that label )
+```
+
+A label with 0 predicted mentions contributes only its count time.
+
+Batch shows the speed you would actually get on one GPU. Multi shows the upper bound on how fast PaDeLLM's parallel design can be.
+
+### AutoReg-Struct
+
+AutoReg-Struct generates all entities of a sentence in one sequence, so it uses one `generate` call per sentence with batch size 1. I added the same timing, warm-up and repeated runs to `src/inference/predict_autoreg_struct.py`.
+
+### Commands
+
+```bash
+python -m src.inference.infer_padellm_end_to_end --num_sentences 200 --mode batch --num_runs 3 --output_path results/padellm_200_batch.json
+python -m src.inference.infer_padellm_end_to_end --num_sentences 200 --mode multi --num_runs 3 --output_path results/padellm_200_multi.json
+python -m src.inference.predict_autoreg_struct --adapter_dir results/training_autoreg_struct --num_sentences 200 --num_runs 3 --output_file results/autoreg_200.jsonl
+python -m src.evaluation.evaluation_autoreg --input_file results/autoreg_200.jsonl --parsed_output_file results/autoreg_200_parsed.jsonl --metrics_output_file results/autoreg_200_metrics.json
+```
+
+Each PaDeLLM run saves its predictions, plus a `_metrics.json` file with F1, count accuracy and latency. The AutoReg run saves a `_latency.json` file.
+
+### Results (first 200 dev sentences, Colab T4, 3 runs after warm-up)
+
+| Method | Precision | Recall | F1 | Latency (ms / sentence) | Speedup vs AutoReg |
+|---|---|---|---|---|---|
+| AutoReg-Struct | 96.68 | 96.44 | **96.56** | 1278.6 ± 5.6 | 1.00× |
+| PaDeLLM-Batch | 95.23 | 91.35 | **93.25** | 369.8 ± 22.7 | **3.46×** |
+| PaDeLLM-Multi | 95.23 | 91.35 | **93.25** | 259.9 ± 1.2 | **4.92×** |
+
+Speedup = AutoReg latency / PaDeLLM latency.
+
+### Sanity checks
+
+- All three methods have TP + FN = 393, so they were scored on the same 200 sentences.
+- Batch and Multi give identical predictions (TP 359, FP 18, FN 34), as they should.
+- AutoReg-Struct had no parse failures on these 200 sentences.
+
+### What I found
+
+**1. PaDeLLM is several times faster than AutoReg-Struct.** AutoReg-Struct has to write every entity one token after another in a single long output. PaDeLLM splits the work into short sequences that can run at the same time.
+
+**2. Multi is faster than Batch.** In Batch, the mention call has to wait until all four counts are finished, and every batch waits for its slowest prompt. Multi removes that waiting, which is the ideal case.
+
+**3. The speed costs some F1.** On these 200 sentences, PaDeLLM is 3.3 F1 points below AutoReg-Struct (93.25 vs 96.56). Almost all of the gap is recall (91.35 vs 96.44). Precision is close. This matches the full dev result: the counter undercounts some sentences, and those mentions are never generated.
+
+**4. These 200 sentences are easier than the full dev set.** Both methods score higher here than on full dev. This is why I compare all methods on the same 200 sentences, and do not compare these numbers with the full dev results.
+
+**5. Batch latency drifts upward across runs.** In both Batch measurements, the first run was the fastest and runs 2–3 were slower:
+
+| Batch measurement | Run 1 | Run 2 | Run 3 | Mean ± std |
+|---|---|---|---|---|
+| First | 345.5 | 373.5 | 390.4 | 369.8 ± 22.7 |
+| Rerun | 356.9 | 387.5 | 392.3 | 378.9 ± 19.2 |
+
+Multi (± 1.2) and AutoReg-Struct (± 5.6) were stable in the same session, so this is not a bug in the timing code. My best guess is that Batch keeps the GPU busier, so the T4 heats up and slows itself down. I report the first measurement because it ran in the same sequence as Multi and AutoReg-Struct. The rerun agrees within 3% (3.37× instead of 3.46×), so the conclusion does not change: PaDeLLM-Batch is about 3.4× faster than AutoReg-Struct.
+
+### Notes on fairness
+
+- PaDeLLM's `generate` also returns token scores (`output_scores=True`), because deduplication needs the probabilities. AutoReg-Struct does not. This extra work makes PaDeLLM slightly slower, so the reported speedup is, if anything, a little too low.
+- AutoReg-Struct uses `max_new_tokens = 128`, the same as my full dev AutoReg-Struct result. A longer limit would only make AutoReg-Struct slower on crowded sentences.
+- Multi is a simulation. I run every sequence one at a time on one GPU and take the slowest chain. A real Multi setup needs one GPU per sequence.
+
+### Deviations from the paper (so far)
+
+- 1.1B model with LoRA, not a 7B full fine-tune.
+- Latency measured on a Colab T4 with fp32, not on the paper's hardware.
+- Latency measured on the first 200 dev sentences, not the full test set.

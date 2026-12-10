@@ -218,3 +218,5 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+results/training_padellm_counter/
+results/training_padellm_data_builder/

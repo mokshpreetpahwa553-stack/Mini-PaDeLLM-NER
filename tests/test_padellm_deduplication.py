@@ -177,3 +177,20 @@ def test_handles_equal_probabilities():
     assert len(result)==1
     assert result[0]["label"]=="ORG"
 
+
+
+def test_keeps_same_label_repeated_mention():
+    # "Germany ... Germany" in one sentence = two real LOC mentions
+    predictions = [
+        {"sentence_id":0,"label":"LOC","mention":"Germany","prediction":"Germany",
+         "probability":0.90,"mention_index":1,"status":"valid"},
+        {"sentence_id":0,"label":"LOC","mention":"Germany","prediction":"Germany",
+         "probability":0.85,"mention_index":2,"status":"valid"},
+        {"sentence_id":0,"label":"ORG","mention":"Germany","prediction":"Germany",
+         "probability":0.40,"mention_index":1,"status":"valid"},
+    ]
+
+    result = de_deplication(predictions)
+
+    assert len(result)==2
+    assert all(prediction["label"]=="LOC" for prediction in result)

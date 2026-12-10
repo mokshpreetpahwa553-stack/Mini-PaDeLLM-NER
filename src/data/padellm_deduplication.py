@@ -1,5 +1,14 @@
 '''
-this script contains code that thet removes duplicate mentions for a same sentence
+this script contains code that removes duplicate mentions for a same sentence
+
+PaDeLLM de-duplication: when the SAME mention text in a sentence is predicted
+under DIFFERENT labels (e.g. "German" as ORG and as MISC), keep only the label
+whose prediction has the highest probability.
+
+Fix (dev eval): predictions of the same text under the SAME label are kept,
+because a sentence can genuinely contain the same entity twice
+(e.g. "Germany beat Italy ... Germany ..." -> two LOC "Germany" gold mentions).
+The old version collapsed these into one and turned the second into a false negative.
 '''
 
 def de_deplication(predictions_dic):
@@ -26,9 +35,13 @@ def de_deplication(predictions_dic):
     deduplicated_predictions=[]
 
     for predictions in grouped_sentences_according_to_sentenceid_and_mention.values():
+        # winning label = label of the most probable prediction (ties -> first one)
         best_prediction = max(predictions,key=lambda prediction:prediction["probability"])
+        winning_label = best_prediction["label"]
 
-        deduplicated_predictions.append(best_prediction)
+        # keep every prediction of the winning label (same-label repeats are real mentions)
+        for prediction in predictions:
+            if prediction["label"]==winning_label:
+                deduplicated_predictions.append(prediction)
 
     return deduplicated_predictions
-

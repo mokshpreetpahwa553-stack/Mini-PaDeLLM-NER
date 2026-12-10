@@ -10,6 +10,8 @@ from src.data.autoreg_struct_data_builder import build_autoreg_struct_examples
 from datasets import load_dataset
 import json
 from pathlib import Path
+import time
+import statistics
 
 def load_model_and_tokenizer(model_name,adapter_dir): 
     tokenizer = AutoTokenizer.from_pretrained(model_name)
@@ -30,7 +32,7 @@ def load_model_and_tokenizer(model_name,adapter_dir):
 
 
 
-def loadDataset():
+def loadDataset(limit=None):
     dataset = load_dataset("lhoestq/conll2003",split="validation")
     ner_tag_names = ["O","B-PER","I-PER","B-ORG","I-ORG","B-LOC","I-LOC","B-MISC","I-MISC"]
     output=[]
@@ -48,6 +50,9 @@ def loadDataset():
         dic["tokens"]=tokens
         dic["bio_tags"]=ner_tags
         output.append(dic)
+
+        if len(output)==limit:
+            break
 
     return output
 
@@ -77,12 +82,20 @@ def generate_predictions(model, tokenizer, raw_examples,max_new_tokens=256):
                 max_length=256,
             ).to(model.device)
 
+            if torch.cuda.is_available():
+                torch.cuda.synchronize()
+            start_time=time.perf_counter()
+
             with torch.no_grad():
                 outputs = model.generate(
                     **inputs,
                     max_new_tokens=max_new_tokens,
                     do_sample=False,
                 )
+
+            if torch.cuda.is_available():
+                torch.cuda.synchronize()
+            time_ms=(time.perf_counter()-start_time)*1000
 
             # Keep only the newly generated tokens, not the prompt.
             prompt_length = inputs["input_ids"].shape[1]
@@ -98,6 +111,7 @@ def generate_predictions(model, tokenizer, raw_examples,max_new_tokens=256):
             result["tokens"]=raw_example["tokens"]
             result["bio_tags"]=raw_example["bio_tags"]
             result["generation"]=generated_pred
+            result["time_ms"]=time_ms
             predictions.append(result)
 
     return predictions
@@ -140,21 +154,61 @@ def main():
         default=128,
     )
 
+    parser.add_argument("--num_sentences", type=int, default=None)
+    parser.add_argument("--num_runs", type=int, default=1)
+    parser.add_argument("--num_warmup", type=int, default=5)
+
     args=parser.parse_args()
     model, tokenizer = load_model_and_tokenizer(model_name=args.model_name,adapter_dir=args.adapter_dir)
 
     
-    raw_examples =loadDataset() 
+    raw_examples =loadDataset(args.num_sentences) 
 
    
     print(f"Running inference on {len(raw_examples)} validation sentences.")
    
-    predictions = generate_predictions(
+    generate_predictions(
         model=model,
         tokenizer=tokenizer,
-        raw_examples=raw_examples,
+        raw_examples=raw_examples[:args.num_warmup],
         max_new_tokens=args.max_new_tokens,
     )
+
+    run_latencies=[]
+    for run in range(args.num_runs):
+        run_predictions = generate_predictions(
+            model=model,
+            tokenizer=tokenizer,
+            raw_examples=raw_examples,
+            max_new_tokens=args.max_new_tokens,
+        )
+        if run==0:
+            predictions=run_predictions
+
+        sentence_times={}
+        for prediction in run_predictions:
+            sentence_times[prediction["sentence_id"]]=sentence_times.get(prediction["sentence_id"],0.0)+prediction["time_ms"]
+        run_latencies.append(statistics.mean(sentence_times.values()))
+        print(f"Run {run+1}/{args.num_runs}: avg latency {run_latencies[-1]:.1f} ms/sentence")
+
+    avg_latency=statistics.mean(run_latencies)
+    std_latency=statistics.stdev(run_latencies) if len(run_latencies)>1 else 0.0
+    print(f"Latency (autoreg): {avg_latency:.1f} +- {std_latency:.1f} ms/sentence over {args.num_runs} runs")
+
+    latency_output={
+        "num_sentences":len(raw_examples),
+        "num_runs":args.num_runs,
+        "num_warmup":args.num_warmup,
+        "max_new_tokens":args.max_new_tokens,
+        "avg_latency_ms":avg_latency,
+        "std_latency_ms":std_latency,
+        "latency_per_run_ms":run_latencies,
+    }
+    latency_path=args.output_file.replace(".jsonl","_latency.json")
+    Path(latency_path).parent.mkdir(parents=True, exist_ok=True)
+    with open(latency_path,"w",encoding="utf-8") as f:
+        json.dump(latency_output,f,indent=2)
+    print(f"Saved latency to {latency_path}")
 
     save_predictions(predictions=predictions,output_file=args.output_file)
     

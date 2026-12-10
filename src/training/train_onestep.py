@@ -1,4 +1,4 @@
-#TRAINING AUTOREG STRUCT
+#TRAINING ONESTEP
 """
 
 - argparse allows the user to choose a model from the command line using
