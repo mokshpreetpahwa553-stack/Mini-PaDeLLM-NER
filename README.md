@@ -35,6 +35,7 @@ full CoNLL-2003 training split for 2 epochs.
 |---|---|---|---|---|
 | AutoReg-Struct | 94.46 | 92.46 | **93.45** | 95.1% |
 | PaDeLLM | 93.55 | 90.49 | **91.99** | 92.4% |
+| OneStep | 95.12 | 94.75 | **94.93** | 93.4% |
 
 ### Latency (first 200 dev sentences, Colab T4, mean of 3 runs)
 
@@ -43,6 +44,10 @@ full CoNLL-2003 training split for 2 epochs.
 | AutoReg-Struct | 96.56 | 1278.6 | 1.00× |
 | PaDeLLM-Batch | 93.25 | 369.8 | **3.46×** |
 | PaDeLLM-Multi | 93.25 | 259.9 | **4.92×** |
+| OneStep-Batch | 95.79 | 365.7 | **3.50×** |
+| OneStep-Multi | 95.79 | 276.4 | **4.63×** |
+
+Every training and inference run used a Colab T4 GPU.
 
 In short:
 
@@ -51,8 +56,12 @@ In short:
 - The cost is about 1.5 F1 points on the full dev set. Precision stays close,
   but recall is lower, because the counter sometimes predicts too few
   mentions and those mentions are never generated.
+- OneStep (one sequence per label, labels in parallel) is as fast as PaDeLLM
+  on one GPU and has the best F1 on dev (94.93). PaDeLLM is only faster in
+  the ideal Multi setting, by about 6% (259.9 vs 276.4 ms).
 
-Full details are in "PaDeLLM Evaluation on Dev" and "Latency Harness" below.
+Full details are in "PaDeLLM Evaluation on Dev", "Latency Harness" and
+"OneStep Full Training and Evaluation" below.
 Every run is also recorded in `results/results.csv`.
 
 ## Repository structure
@@ -659,30 +668,32 @@ The successful 20/20 overfit result confirms that:
 ### 1. Run Full OneStep Training
 
 ```bash
-python -m src.training.train_onestep \
-  --num_epochs 2 \
-  --output_dir models/onestep_model
+python -m src.training.train_onestep
 ```
+
+The adapter is saved to `results/training_onestep` (the default `--output_dir`).
 
 ### 2. Run OneStep Inference on the Validation Set
 
 ```bash
 python -m src.inference.pred_onestep \
-  --model_name TinyLlama/TinyLlama-1.1B-Chat-v1.0 \
   --adapter_dir results/training_onestep \
-  --output_file results/inference_onestep.jsonl \
-  --max_new_tokens 50
+  --mode batch \
+  --output_file results/onestep_dev_full.jsonl
 ```
 
-### 3.OneStep Evaluation Script
+### 3. OneStep Evaluation
 
-- Load inference results.
+Evaluation is done inside `pred_onestep.py`, after inference, so one command gives both F1 and latency:
+
 - Group predictions by `sentence_id`.
 - Use `task` to determine the entity label.
 - Parse generated mentions.
 - Convert predictions into `(label, mention)` tuples.
 - Compare predictions with gold mentions.
 - Compute micro precision, recall, and F1.
+
+The full results are in "OneStep Full Training and Evaluation" below.
 
 
 ### Setup
@@ -875,14 +886,192 @@ Speedup = AutoReg latency / PaDeLLM latency.
 
 Multi (± 1.2) and AutoReg-Struct (± 5.6) were stable in the same session, so this is not a bug in the timing code. My best guess is that Batch keeps the GPU busier, so the T4 heats up and slows itself down. I report the first measurement because it ran in the same sequence as Multi and AutoReg-Struct. The rerun agrees within 3% (3.37× instead of 3.46×), so the conclusion does not change: PaDeLLM-Batch is about 3.4× faster than AutoReg-Struct.
 
-### Notes on fairness
-
-- PaDeLLM's `generate` also returns token scores (`output_scores=True`), because deduplication needs the probabilities. AutoReg-Struct does not. This extra work makes PaDeLLM slightly slower, so the reported speedup is, if anything, a little too low.
-- AutoReg-Struct uses `max_new_tokens = 128`, the same as my full dev AutoReg-Struct result. A longer limit would only make AutoReg-Struct slower on crowded sentences.
-- Multi is a simulation. I run every sequence one at a time on one GPU and take the slowest chain. A real Multi setup needs one GPU per sequence.
 
 ### Deviations from the paper (so far)
 
 - 1.1B model with LoRA, not a 7B full fine-tune.
 - Latency measured on a Colab T4 with fp32, not on the paper's hardware.
 - Latency measured on the first 200 dev sentences, not the full test set.
+
+
+## OneStep Full Training and Evaluation
+
+### Training
+
+I trained OneStep on the full CoNLL-2003 training split with the same settings as the other methods.
+
+| Setting | Value |
+|---|---|
+| Training examples | 56,164 (14,041 sentences × 4 labels) |
+| Epochs | 2 |
+| Training steps | 112,328 |
+| Base model and LoRA | TinyLlama-1.1B-Chat-v1.0, r = 8, alpha = 16, `q_proj` and `v_proj` |
+| Learning rate / batch size | 1e-4 / 1 |
+| Adapter folder | `results/training_onestep` |
+| GPU | Colab T4 |
+
+Each example asks for all mentions of one label, for example `Find all ORG mentions.` The target is the mentions in sentence order, separated by ` <sep> `, or `<none>` if the label has no mentions. If the same entity appears twice, it is written twice (`Germany <sep> Germany`).
+
+### Inference: labels in parallel
+
+OneStep is parallel across labels but not within a label. The 4 label sequences can run at the same time, but inside one sequence the model still writes the mentions of that label one after another.
+
+```text
+AutoReg-Struct: one sequence for all labels and all mentions
+OneStep:        4 sequences (one per label), mentions of a label one after another
+PaDeLLM:        4 count sequences, then one sequence per mention
+```
+
+`src/inference/pred_onestep.py` has the same two modes as PaDeLLM:
+
+**Batch (real batching on one GPU).** All 4 label prompts go in one `generate` call, with left padding so every prompt ends where generation starts.
+
+```text
+latency = time(the one generate call)
+```
+
+**Multi (simulated: every label on its own GPU).** Each label prompt runs alone and is timed separately. There is no counting step, so each label is a single sequence, and the sentence is finished when the slowest label is finished.
+
+```text
+latency = max over labels of ( time of that label )
+```
+
+Timing, warm-up and repeated runs are the same as in the Latency Harness.
+
+### Parsing
+
+- `<none>` means no mentions for that label.
+- Otherwise I split on `<sep>`, strip spaces, drop empty pieces and keep duplicates.
+- The label comes from the task (`Find all ORG mentions.` → ORG).
+- I also count outputs that were cut off at `max_new_tokens`, i.e. never produced EOS.
+
+### Commands
+
+```bash
+python -m src.inference.pred_onestep --adapter_dir results/training_onestep --mode batch --num_runs 1 --output_file results/onestep_dev_full.jsonl
+python -m src.inference.pred_onestep --adapter_dir results/training_onestep --num_sentences 200 --mode batch --num_runs 3 --output_file results/onestep_200_batch.jsonl
+python -m src.inference.pred_onestep --adapter_dir results/training_onestep --num_sentences 200 --mode multi --num_runs 3 --output_file results/onestep_200_multi.jsonl
+```
+
+Each run saves its predictions and a `_metrics.json` file with F1 and latency.
+
+### Results (dev, 3,250 sentences)
+
+| Metric | AutoReg-Struct | PaDeLLM | OneStep |
+|---|---|---|---|
+| Precision | 94.46 | 93.55 | 95.12 |
+| Recall | 92.46 | 90.49 | 94.75 |
+| **F1** | **93.45** | **91.99** | **94.93** |
+| TP / FP / FN | 5494 / 322 / 448 | 5377 / 371 / 565 | 5630 / 289 / 312 |
+| Final mention count match | 95.1% | 92.4% | 93.4% |
+
+Only 1 of the 13,000 OneStep outputs was cut off at `max_new_tokens = 128`.
+
+### Results (first 200 dev sentences, Colab T4, 3 runs after warm-up)
+
+| Method | Precision | Recall | F1 | Latency (ms / sentence) | Speedup vs AutoReg |
+|---|---|---|---|---|---|
+| AutoReg-Struct | 96.68 | 96.44 | **96.56** | 1278.6 ± 5.6 | 1.00× |
+| PaDeLLM-Batch | 95.23 | 91.35 | **93.25** | 369.8 ± 22.7 | 3.46× |
+| PaDeLLM-Multi | 95.23 | 91.35 | **93.25** | 259.9 ± 1.2 | **4.92×** |
+| OneStep-Batch | 96.15 | 95.42 | **95.79** | 365.7 ± 4.8 | **3.50×** |
+| OneStep-Multi | 96.15 | 95.42 | **95.79** | 276.4 ± 2.0 | 4.63× |
+
+### Sanity checks
+
+- TP + FN = 5,942 on full dev and 393 on the 200 sentences, the same as the other methods.
+- 13,000 dev predictions = 3,250 sentences × 4 labels.
+- Batch and Multi give identical predictions (TP 375, FP 15, FN 18), as they should.
+- No empty outputs, and no outputs cut off on the 200 sentences.
+
+### What I found
+
+**1. OneStep has the best F1 on dev.** It is 3 F1 points above PaDeLLM (94.93 vs 91.99) and 1.5 points above AutoReg-Struct (93.45). The gain over PaDeLLM is mostly recall (94.75 vs 90.49).
+
+**2. This points at PaDeLLM's counting step.** OneStep splits the work by label in the same way as PaDeLLM, but it has no counter. It writes the whole list for a label directly, so it cannot lose mentions by undercounting. Most of PaDeLLM's lost recall comes from the counter.
+
+**3. On one GPU, OneStep is as fast as PaDeLLM.** In Batch mode both are about 3.5× faster than AutoReg-Struct (365.7 vs 369.8 ms). Most labels have 0 or 1 mentions, so PaDeLLM's extra counting step costs about as much time as generating each mention separately saves.
+
+**4. PaDeLLM is only faster in the ideal Multi setting, and only by about 6%** (259.9 vs 276.4 ms). This is where generating every mention separately pays off: a label with several mentions finishes sooner when every mention runs at the same time.
+
+**5. The trade-off on this data:** PaDeLLM's per-mention parallelism buys about 6% speed in the ideal Multi setting and costs about 3 F1 points compared with OneStep.
+
+### Notes
+
+- All runs used a Colab T4 GPU.
+- OneStep does not return token scores (`output_scores`), like AutoReg-Struct. PaDeLLM does, because deduplication needs them, which makes PaDeLLM slightly slower.
+
+
+## Loss-Masking Variant: Why I Did Not Train It
+
+My plan had a loss-masking variant: train the PaDeLLM mention model again with the loss masked on the mention-index template tokens, and compare it on dev. I decided not to train it, because in my design the template is already masked. This section explains why.
+
+### What the paper does
+
+The paper trains one model, with one training sequence per label-mention pair. The output of each sequence is the count of that label, then the `<mention n>` template, then the mention text. A label with 2 mentions gives 2 sequences:
+
+```text
+input:   <sentence>  entity type: PER  <num>
+output:  2 <mention 1> John Smith        (sequence 1)
+output:  2 <mention 2> Mary Byrne        (sequence 2)
+```
+
+A label with no mentions gives one sequence, where the model outputs the count and then EOS.
+
+At inference, the model generates the count. Then the code itself adds the count and `<mention n>` for each n, and the model only generates the mention text, for all n in parallel. So the template tokens are never generated at inference, they are only seen.
+
+The paper's main model uses standard cross-entropy over the whole output, so the template tokens are included in the loss. The paper notes that the loss on the template could be ignored, because it is a template, but keeps the standard procedure. Ignoring it is only an ablation ("+ Loss ignoring", Table 6):
+
+| | CoNLL03 | ACE05 | GENIA | Mean |
+|---|---|---|---|---|
+| PaDeLLM (template loss counted) | – | – | – | 85.06 |
+| + Loss ignoring (template masked) | 92.01 | 85.18 | 73.47 | 83.55 |
+
+The paper calls the difference negligible. On CoNLL03 it is small, but the mean drops by 1.5 points, mostly from GENIA (about 4 points).
+
+### What I do
+
+I use two separate adapters, and the template is in the prompt, not in the output:
+
+```text
+counter:       <sentence>\nCount the number of PER mentions.   ->  2 </s>
+data builder:  <sentence>\nFind the 2nd PER mention.           ->  Mary Byrne </s>
+```
+
+The whole prompt, including `Find the 2nd PER mention.`, gets label -100, so the loss is only on the answer and EOS:
+
+```text
+tokens:  EU rejects German call .  \n  Find the 1st ORG mention.  |  EU  </s>
+labels:  -100 ... -100                 -100 ... -100              |  EU  </s>
+```
+
+So my current PaDeLLM already is the paper's "loss ignoring" version. Masking the template again would give exactly the same training, and the same model.
+
+### Why I did not train the other arm either
+
+The only new experiment possible in my design would be the opposite arm: count the loss on the template part of the prompt, and compare it with my current model. I decided this is not worth it:
+
+1. **It does not match the paper's situation.** In the paper the template is inside the output, between the count and the mention. In my design it is in the prompt, before the answer. So the result would not tell me much about the paper's ablation.
+2. **The expected effect is close to zero.** At inference the template is always given, never generated. Learning to predict it can only change the answer indirectly, through shared weights. With LoRA on a 1.1B model, I would expect a difference that is lost in the noise of a single run.
+3. **The paper also found a small effect on CoNLL03.** Its loss-ignoring F1 on CoNLL03 is 92.01, and it calls the change negligible.
+
+### How my training differs from the paper's
+
+The template masking is the smallest difference between my PaDeLLM and the paper's:
+
+| | Paper (standard) | Mine |
+|---|---|---|
+| Models | one model learns counting and mentions together | two adapters, each learns one job |
+| Template tokens | in the output, loss counted | in the prompt, loss masked (= paper's "loss ignoring") |
+| What one training sequence predicts | the count and one mention, together | either the count (counter) or one mention (data builder) |
+| Label with no mentions | count, then EOS | counter outputs `0` |
+| De-duplication score | product of the token probabilities of the mention | average token probability (up to EOS) |
+
+The bigger difference is one joint model versus two separate adapters. In the paper, the count and a mention are learned by the same model in the same sequence, so the count is also trained once for every mention of that label. My counter learns to count without ever writing a mention. This could be part of why my counter undercounts, and why my PaDeLLM is less accurate than my OneStep.
+
+### Comparison with the paper's OneStep
+
+The paper also reports OneStep (Table 11): CoNLL03 F1 91.36, mean 82.87, below PaDeLLM's 85.06. Its mean latency is 390.93 ms, versus 267.39 ms for PaDeLLM-Multi. So in the paper, OneStep is both slower and less accurate than PaDeLLM.
+
+My results are different. My OneStep has the best F1 on dev (94.93, versus 91.99 for my PaDeLLM), and it is only about 6% slower than PaDeLLM in the Multi setting. A likely reason is my separate counter adapter: OneStep has no counting step, so it cannot lose mentions by undercounting.
+

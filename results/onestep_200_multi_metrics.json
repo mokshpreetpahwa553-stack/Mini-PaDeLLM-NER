@@ -1,0 +1,23 @@
+{
+  "mode": "multi",
+  "num_sentences": 200,
+  "num_runs": 3,
+  "num_warmup": 5,
+  "max_new_tokens": 128,
+  "precision": 0.9615384615384616,
+  "recall": 0.9541984732824428,
+  "f1": 0.9578544061302683,
+  "true_positives": 375,
+  "false_positives": 15,
+  "false_negatives": 18,
+  "final_mention_count_match": 0.93,
+  "empty_outputs": 0,
+  "hit_max_tokens": 0,
+  "avg_latency_ms": 276.3522534566717,
+  "std_latency_ms": 1.957098964195837,
+  "latency_per_run_ms": [
+    278.60665973999176,
+    275.0891253800228,
+    275.3609752500006
+  ]
+}

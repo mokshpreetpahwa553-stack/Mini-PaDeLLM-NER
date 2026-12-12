@@ -1,0 +1,21 @@
+{
+  "mode": "batch",
+  "num_sentences": 3250,
+  "num_runs": 1,
+  "num_warmup": 5,
+  "max_new_tokens": 128,
+  "precision": 0.9511741848285183,
+  "recall": 0.9474924267923258,
+  "f1": 0.9493297361099402,
+  "true_positives": 5630,
+  "false_positives": 289,
+  "false_negatives": 312,
+  "final_mention_count_match": 0.9338461538461539,
+  "empty_outputs": 0,
+  "hit_max_tokens": 1,
+  "avg_latency_ms": 354.2391626744626,
+  "std_latency_ms": 0.0,
+  "latency_per_run_ms": [
+    354.2391626744626
+  ]
+}
