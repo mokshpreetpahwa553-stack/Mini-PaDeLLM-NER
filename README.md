@@ -1075,3 +1075,117 @@ The paper also reports OneStep (Table 11): CoNLL03 F1 91.36, mean 82.87, below P
 
 My results are different. My OneStep has the best F1 on dev (94.93, versus 91.99 for my PaDeLLM), and it is only about 6% slower than PaDeLLM in the Multi setting. A likely reason is my separate counter adapter: OneStep has no counting step, so it cannot lose mentions by undercounting.
 
+To test this, I also built PaDeLLM in the paper's own format, with one model for counting and mentions. It is described in "Joint PaDeLLM (Paper Format)" below.
+
+
+## Joint PaDeLLM (Paper Format)
+
+My first PaDeLLM uses two separate LoRA adapters: a counter and a data builder. The paper uses one model that does both. My OneStep beat my PaDeLLM by 3 F1 points on dev, which is the opposite of the paper, and most of my PaDeLLM's errors come from undercounting. So I built a second PaDeLLM that follows the paper's design as closely as possible, to check whether the difference comes from the method or from my two-adapter design.
+
+### Where the format comes from
+
+I took the exact format from the authors' official code (github.com/GeorgeLuImmortal/PaDeLLM_NER, `infer/padellm_multigpus_eng.py`), because the paper does not give the full prompt wording. Their training code is not published, so I rebuilt the training data from their inference code and the paper.
+
+Their CoNLL03 data has the same sizes as mine (14,041 train sentences, 23,499 train mentions, 3,250 dev sentences, 5,942 dev mentions), so the data is the same.
+
+Two things I noticed in their code:
+
+- Their two English inference scripts do not use the same mention template. The multi-GPU script, which produced their CoNLL03 results, uses `<mention n>`. The single-GPU English script uses the Chinese template `<第n文段>`, which looks copied from their Chinese version. I follow the multi-GPU script.
+- Their single-GPU script batches the mention prompts and sums the log-probabilities over all generated positions, including the padding after EOS. In their own result files, the same mention ("Japan") gets probability 2.4e-13 in the single-GPU results but 0.99999 in the multi-GPU results. Deduplication uses this probability, so this could affect which label is kept. The multi-GPU script decodes one prompt at a time and does not have this problem. I had the same problem in my first PaDeLLM and fixed it by stopping at the first EOS.
+
+### Training format
+
+Prompt:
+
+```text
+text:\n{sentence}\nentity type:\n{label}\n\n<num>
+```
+
+Output: the count of that label, then `\n<mention n>`, then the mention. A label with 2 mentions gives 2 training examples, and the count is in front of both:
+
+```text
+text:\nJapan beat Syria .\nentity type:\nLOC\n\n<num>  ->  2\n<mention 1>Japan
+text:\nJapan beat Syria .\nentity type:\nLOC\n\n<num>  ->  2\n<mention 2>Syria
+```
+
+A label with no mentions gives one example where the model only writes the count:
+
+```text
+text:\nJapan beat Syria .\nentity type:\nORG\n\n<num>  ->  0
+```
+
+The label order is ORG, MISC, PER, LOC, like the paper's code.
+
+This gives 62,878 training examples (23,499 mentions + 39,379 labels with zero mentions).
+
+Data builder: `src/data/padellm_databuilder_and_counter_together.py`, with 7 tests in `tests/test_padellm_databuilder_and_counter_together.py`.
+
+### How it differs from my first PaDeLLM
+
+| | First PaDeLLM (two adapters) | Joint PaDeLLM (paper format) |
+|---|---|---|
+| Models | counter adapter + data builder adapter | one adapter |
+| Prompt | `Count the number of LOC mentions.` / `Find the 1st LOC mention.` | `text:` ... `entity type:` ... `<num>` |
+| Count training | each (sentence, label) once | once per mention of that label, because the count is in front of every mention |
+| Does the mention step see the count? | no | yes: `...<num>2\n<mention 2>` |
+| Index template | in the prompt, loss masked | in the output, loss counted (paper's standard version) |
+| Dedup score | average token probability | product of token probabilities, EOS excluded (like the paper) |
+
+Everything else is the same as my other models: TinyLlama-1.1B-Chat-v1.0, LoRA r = 8, alpha = 16, `q_proj` and `v_proj`, learning rate 1e-4, batch size 1, 2 epochs, the same data and the same evaluation. So any difference in F1 comes from the design.
+
+### Training
+
+`src/training/train_padellm_together.py`
+
+The prompt and output are tokenized together, not separately. At inference step 2, the count and `<mention n>` are added to the prompt as text, e.g. `...<num>2\n<mention 1>`. If the output was tokenized on its own, the tokenizer would add an extra `▁` token before the count (`▁ 2` instead of `2`), so the model would be trained on tokens it never sees at inference.
+
+All prompt tokens get label -100. The loss starts from the count, like the paper ("loss calculation begins from the number of mention tokens"), so the count, the `<mention n>` template and the mention are all in the loss:
+
+```text
+input_ids = <s> text : \n Japan ... LOC \n \n < num >   2 \n < mention ▁1 > J apan </s>
+labels    = -100 -100 ...................... -100    2 \n < mention ▁1 > J apan </s>
+```
+
+I checked all 62,878 training examples: the first token in the loss is always the count digit, every example ends with EOS, and the longest example has 255 tokens, so nothing is cut off.
+
+2 epochs = 125,756 steps.
+
+### Inference and evaluation
+
+`src/inference/infer_padellm_together.py`
+
+It is a copy of my first PaDeLLM script with these changes:
+
+- **One model** is loaded and used for both steps.
+- **Step 1 (count):** the model writes the count after `<num>`. Generation stops at `\n` or EOS, like the paper's code. Without this, the model would continue and also write `\n<mention 1>...`, because it was trained on `2\n<mention 1>Japan`.
+- **Step 2 (mentions):** for each predicted mention, the code adds the predicted count and `\n<mention n>` to the prompt, and the model writes only the mention. The count is predicted once in step 1 and copied into every mention prompt, so all mention prompts of a label use the same count.
+- **Deduplication score:** product of the mention's token probabilities, without EOS and padding, like the paper.
+
+Batch and Multi latency, warm-up, repeated runs, F1, count accuracy and the metrics JSON are the same as in my first PaDeLLM.
+
+I tested it before training with a fake model that always gives the gold answer: F1 = 1.0 and count accuracy = 100% in both modes. I also checked that the count step really stops at `\n`, and that the product probability is computed correctly (0.9 × 0.8 = 0.72, without EOS and padding).
+
+### Commands
+
+```bash
+python -m src.training.train_padellm_together
+python -m src.inference.infer_padellm_together --mode batch --num_runs 1 --output_path results/padellm_together_dev_full.json
+python -m src.inference.infer_padellm_together --num_sentences 200 --mode batch --num_runs 3 --output_path results/padellm_together_200_batch.json
+python -m src.inference.infer_padellm_together --num_sentences 200 --mode multi --num_runs 3 --output_path results/padellm_together_200_multi.json
+```
+
+### Results
+
+Not run yet. I will add the dev results and the 200-sentence latency results here, next to my first PaDeLLM and OneStep:
+
+| Method (dev, 3,250 sentences) | Precision | Recall | F1 | Label count accuracy |
+|---|---|---|---|---|
+| PaDeLLM (two adapters) | 93.55 | 90.49 | 91.99 | 96.5% |
+| PaDeLLM (joint, paper format) | – | – | – | – |
+| OneStep | 95.12 | 94.75 | 94.93 | – |
+
+### What I want to find out
+
+1. Does one joint model count better than a separate counter adapter?
+2. If it does, does that close the F1 gap with OneStep?
+3. If the joint PaDeLLM still loses to OneStep, then at my scale (1.1B with LoRA) OneStep beats PaDeLLM even when PaDeLLM is built the paper's way, which is different from the paper's result.
