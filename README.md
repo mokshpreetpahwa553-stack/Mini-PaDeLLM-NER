@@ -35,6 +35,7 @@ full CoNLL-2003 training split for 2 epochs.
 |---|---|---|---|---|
 | AutoReg-Struct | 94.46 | 92.46 | **93.45** | 95.1% |
 | PaDeLLM | 93.55 | 90.49 | **91.99** | 92.4% |
+| PaDeLLM (joint, paper format) | 94.47 | 93.35 | **93.91** | 94.2% |
 | OneStep | 95.12 | 94.75 | **94.93** | 93.4% |
 
 ### Latency (first 200 dev sentences, Colab T4, mean of 3 runs)
@@ -46,8 +47,10 @@ full CoNLL-2003 training split for 2 epochs.
 | PaDeLLM-Multi | 93.25 | 259.9 | **4.92×** |
 | OneStep-Batch | 95.79 | 365.7 | **3.50×** |
 | OneStep-Multi | 95.79 | 276.4 | **4.63×** |
+| PaDeLLM-Joint-Batch | 97.83 | 383.1 | **3.34×** |
+| PaDeLLM-Joint-Multi | 97.83 | 238.1 | **5.37×** |
 
-Every training and inference run used a Colab T4 GPU.
+Every training and inference run used a Colab T4 GPU. The F1 on these 200 sentences is only a small sample (393 mentions), so I use the full dev set to compare accuracy and these 200 sentences to compare latency.
 
 In short:
 
@@ -56,6 +59,10 @@ In short:
 - The cost is about 1.5 F1 points on the full dev set. Precision stays close,
   but recall is lower, because the counter sometimes predicts too few
   mentions and those mentions are never generated.
+- PaDeLLM built in the paper's own format (one model for counting and
+  mentions) gets 93.91 F1 on dev, 1.9 points above my two-adapter PaDeLLM and
+  above AutoReg-Struct, like in the paper. It is also the fastest method in
+  the Multi setting (238.1 ms, 5.37× faster than AutoReg-Struct).
 - OneStep (one sequence per label, labels in parallel) is as fast as PaDeLLM
   on one GPU and has the best F1 on dev (94.93). PaDeLLM is only faster in
   the ideal Multi setting, by about 6% (259.9 vs 276.4 ms).
@@ -63,6 +70,23 @@ In short:
 Full details are in "PaDeLLM Evaluation on Dev", "Latency Harness" and
 "OneStep Full Training and Evaluation" below.
 Every run is also recorded in `results/results.csv`.
+
+### Result files
+
+Every number in the tables above comes from one of these files:
+
+| Run | Metrics (F1, counts, latency) | Predictions |
+|---|---|---|
+| AutoReg-Struct, full dev | `results/metrics_inferenced_autoreg_struct.json` | `results/inference_autoreg_struct.jsonl` |
+| AutoReg-Struct, 200 sentences | `results/padellm_eval/autoreg_200_metrics.json`, `results/padellm_eval/autoreg_200_latency.json` | – |
+| PaDeLLM (two adapters), full dev | `results/padellm_eval/padellm_dev_full_metrics.json` | `results/padellm_eval/padellm_dev_full.json` |
+| PaDeLLM (two adapters), 200 sentences | `results/padellm_eval/padellm_200_batch_metrics.json`, `padellm_200_batch_rerun_metrics.json`, `padellm_200_multi_metrics.json` | – |
+| OneStep, full dev | `results/onestep_dev_full_metrics.json` | `results/onestep_dev_full.jsonl` |
+| OneStep, 200 sentences | `results/onestep_200_batch_metrics.json`, `results/onestep_200_multi_metrics.json` | `results/onestep_200_batch.jsonl`, `results/onestep_200_multi.jsonl` |
+| PaDeLLM (joint, paper format), full dev | `results/padellm_together_dev_full_metrics.json` | `results/padellm_together_dev_full.json` |
+| PaDeLLM (joint, paper format), 200 sentences | `results/padellm_together_200_batch_metrics.json`, `results/padellm_together_200_multi_metrics.json` | `results/padellm_together_200_batch.json`, `results/padellm_together_200_multi.json` |
+
+Trained LoRA adapters: `results/training_autoreg_struct`, `results/training_padellm_counter`, `results/training_padellm_data_builder/tinyllama_padellm_v1`, `results/training_onestep` and `results/training_padellm_together`.
 
 ## Repository structure
 
@@ -1174,18 +1198,52 @@ python -m src.inference.infer_padellm_together --num_sentences 200 --mode batch 
 python -m src.inference.infer_padellm_together --num_sentences 200 --mode multi --num_runs 3 --output_path results/padellm_together_200_multi.json
 ```
 
-### Results
+### Results (dev, 3,250 sentences)
 
-Not run yet. I will add the dev results and the 200-sentence latency results here, next to my first PaDeLLM and OneStep:
+| Method | Precision | Recall | F1 | Label count accuracy | All 4 counts right | Count match |
+|---|---|---|---|---|---|---|
+| AutoReg-Struct | 94.46 | 92.46 | 93.45 | – | – | 95.1% |
+| PaDeLLM (two adapters) | 93.55 | 90.49 | 91.99 | 96.5% | 89.3% | 92.4% |
+| **PaDeLLM (joint, paper format)** | **94.47** | **93.35** | **93.91** | **96.9%** | **91.1%** | **94.2%** |
+| OneStep | 95.12 | 94.75 | 94.93 | – | – | 93.4% |
 
-| Method (dev, 3,250 sentences) | Precision | Recall | F1 | Label count accuracy |
+Joint PaDeLLM: TP 5547, FP 325, FN 395.
+
+Sanity checks: TP + FN = 5,942, 13,000 count prompts (3,250 sentences × 4 labels), and 5,872 saved predictions = TP + FP.
+
+### Latency (first 200 dev sentences, Colab T4, 3 runs after warm-up)
+
+| Method | F1 (200) | Batch (ms) | Multi (ms) | Speedup vs AutoReg (Batch / Multi) |
 |---|---|---|---|---|
-| PaDeLLM (two adapters) | 93.55 | 90.49 | 91.99 | 96.5% |
-| PaDeLLM (joint, paper format) | – | – | – | – |
-| OneStep | 95.12 | 94.75 | 94.93 | – |
+| AutoReg-Struct | 96.56 | 1278.6 ± 5.6 | – | 1.00× |
+| PaDeLLM (two adapters) | 93.25 | 369.8 ± 22.7 | 259.9 ± 1.2 | 3.46× / 4.92× |
+| **PaDeLLM (joint, paper format)** | **97.83** | 383.1 ± 11.0 | **238.1 ± 3.2** | 3.34× / **5.37×** |
+| OneStep | 95.79 | 365.7 ± 4.8 | 276.4 ± 2.0 | 3.50× / 4.63× |
 
-### What I want to find out
+Sanity checks: TP + FN = 393, the same as the other methods, and Batch and Multi give identical predictions (TP 384, FP 8, FN 9).
 
-1. Does one joint model count better than a separate counter adapter?
-2. If it does, does that close the F1 gap with OneStep?
-3. If the joint PaDeLLM still loses to OneStep, then at my scale (1.1B with LoRA) OneStep beats PaDeLLM even when PaDeLLM is built the paper's way, which is different from the paper's result.
+### What I found
+
+**1. The paper's design is clearly better than my two-adapter design.** The joint model gets +1.9 F1 (93.91 vs 91.99). Most of the gain is recall (+2.9 points, false negatives down from 565 to 395), but precision also improves (+0.9).
+
+**2. It closes about two thirds of the gap with OneStep.** The gap was 2.9 F1 points and is now 1.0.
+
+**3. Built the paper's way, PaDeLLM beats AutoReg-Struct** (93.91 vs 93.45), which matches the direction of the paper. My two-adapter PaDeLLM did not.
+
+**4. OneStep is still the most accurate** (94.93). So at my scale (1.1B with LoRA), OneStep beats PaDeLLM even when PaDeLLM is built the paper's way. This is different from the paper, where OneStep is below PaDeLLM.
+
+**5. The gain is not only from better counting.** Label count accuracy only goes up by 0.5 points (96.9% vs 96.5%), but recall goes up by 2.9 points. My guess is that the mention step seeing the predicted count (`...<num>2\n<mention 2>`), and one model learning both jobs, also helps the mentions themselves. I have not proven this yet: it would need the false negatives split into mentions missed because of undercounting and mentions with the wrong text.
+
+**6. The joint PaDeLLM is the fastest method in the Multi setting** (238.1 ms, 5.37× faster than AutoReg-Struct), about 8% faster than my two-adapter PaDeLLM (259.9 ms) and 14% faster than OneStep (276.4 ms). A likely reason is the shorter count step: the joint model writes `2` and stops at the newline (2 tokens), while my separate counter wrote `▁2</s>` (3 tokens). In Multi every chain starts with the count, so one token less per chain shows directly in the latency.
+
+**7. In Batch, all parallel methods are about the same** (366 to 383 ms, about 3.3× to 3.5× faster than AutoReg-Struct). The joint PaDeLLM is slightly slower here, probably because its prompts are longer (`text:` ... `entity type:` ..., and the mention prompts also contain the count). Its Batch runs drift upward (370.5, 389.7, 389.2 ms), like my first PaDeLLM's Batch runs.
+
+**8. On these 200 sentences the joint PaDeLLM has the highest F1** (97.83, above OneStep's 95.79), but on the full dev set OneStep is still ahead (94.93 vs 93.91). The full dev set has 5,942 mentions and these 200 sentences only 393, so I trust the full dev result for accuracy.
+
+Each result comes from one training run. A difference of about 2 F1 points is very likely real, but the 1-point difference to OneStep is less certain. 
+
+### What I wanted to find out
+
+1. Does one joint model count better than a separate counter adapter? Slightly (96.9% vs 96.5% label count accuracy), but its recall is much better.
+2. Does that close the F1 gap with OneStep? About two thirds of it (from 2.9 to 1.0 F1 points).
+3. Does the joint PaDeLLM still lose to OneStep? Yes, by 1.0 F1 point. At my scale (1.1B with LoRA), OneStep beats PaDeLLM even when PaDeLLM is built the paper's way, which is different from the paper's result.
