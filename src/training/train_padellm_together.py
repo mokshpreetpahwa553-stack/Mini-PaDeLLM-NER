@@ -65,7 +65,7 @@ def load_model_and_tokenizer(model_name):
     model.print_trainable_parameters()
     return model,tokenizer
 
-def build_training_examples(tokenizer,input_text,task_text,output_text,max_length=256):
+def build_training_examples(tokenizer,input_text,task_text,output_text,max_length=256,mask_template=False):
     prompt_text = f"{input_text}\n{task_text}"
 
     prompt_tokenization = tokenizer(prompt_text,
@@ -112,6 +112,28 @@ def build_training_examples(tokenizer,input_text,task_text,output_text,max_lengt
     '''
     labels= ([-100] * len(prompt_ids)) + input_ids[len(prompt_ids):]
 
+    #loss-masking variant (paper's "loss ignoring" ablation): the <mention n> template is always added by the code
+    #at inference, the model never has to write it, so its loss can be ignored.
+    #"\n" after the count is NOT masked, because at inference step 1 the model has to write it to finish the count
+    if mask_template and "\n<mention " in output_text:
+        count_text,rest=output_text.split("\n",1)          #"2", "<mention 1>Japan"
+        template=rest[:rest.index(">")+1]                   #"<mention 1>"
+        before_template_ids=tokenizer(prompt_text+count_text+"\n",truncation=True,max_length=max_length,add_special_tokens=True)["input_ids"]
+        after_template_ids=tokenizer(prompt_text+count_text+"\n"+template,truncation=True,max_length=max_length,add_special_tokens=True)["input_ids"]
+
+        #count + "\n" must be the start of full_ids, otherwise the positions would be wrong
+        assert full_ids[:len(before_template_ids)]==before_template_ids, "count tokenization changed when joined with mention"
+
+        #normally "<mention 1>" is the start of full_ids too. In 3 of 23,499 training examples the mention starts with
+        #punctuation (", Inc." or ".Giuseppe Citterio") and the tokenizer merges ">" with it into one token (">," or ">.").
+        #That token is half template, half mention, so it is NOT masked: we only mask the template tokens that are the same in both
+        template_end=len(before_template_ids)
+        while template_end<len(after_template_ids) and template_end<len(full_ids) and full_ids[template_end]==after_template_ids[template_end]:
+            template_end+=1
+
+        for position in range(len(before_template_ids),template_end):
+            labels[position]=-100
+
     return {
         "input_ids": input_ids,
         "attention_mask": attention_mask,
@@ -132,7 +154,7 @@ class TokenizedCausalLMDataset(Dataset):
         return self.examples[index]
 
 
-def create_data_for_training(raw_examples,tokenizer):
+def create_data_for_training(raw_examples,tokenizer,mask_template=False):
     counter_examples=[]    #all training examples (count + mention together), name kept from the counter trainer
   
 
@@ -141,7 +163,7 @@ def create_data_for_training(raw_examples,tokenizer):
         
         
         for built_example in built_examples:
-            training_example = build_training_examples(tokenizer=tokenizer, input_text = built_example["input"],task_text=built_example["task"],output_text=built_example["output"])
+            training_example = build_training_examples(tokenizer=tokenizer, input_text = built_example["input"],task_text=built_example["task"],output_text=built_example["output"],mask_template=mask_template)
             counter_examples.append(training_example)
 
        
@@ -196,6 +218,10 @@ def main():
   
     parser.add_argument("--max_steps", type=int, default=-1)
 
+    parser.add_argument("--mask_template", 
+        action="store_true",
+        help="mask the loss on the <mention n> template tokens (paper's 'loss ignoring' ablation)")
+
 
     args=parser.parse_args()
     model, tokenizer = load_model_and_tokenizer(args.model_name)
@@ -206,7 +232,8 @@ def main():
 
     
     raw_examples =loadDataset() 
-    training_examples = create_data_for_training(raw_examples,tokenizer)
+    print(f"Loss on <mention n> template tokens: {'MASKED (loss ignoring variant)' if args.mask_template else 'counted (standard, like the paper)'}")
+    training_examples = create_data_for_training(raw_examples,tokenizer,mask_template=args.mask_template)
     dataset = TokenizedCausalLMDataset(training_examples)
 
     #for padding
@@ -218,7 +245,7 @@ def main():
     gradient_accumulation_steps=1,
     learning_rate=1e-4,
     logging_steps=1,
-    save_steps=5000,
+    save_steps=5000,    
     save_total_limit=3,
     save_strategy="steps",
     report_to=[],
@@ -243,4 +270,5 @@ def main():
     tokenizer.save_pretrained(args.output_dir)
 
 if __name__=="__main__":
+    
     main()

@@ -36,6 +36,7 @@ full CoNLL-2003 training split for 2 epochs.
 | AutoReg-Struct | 94.46 | 92.46 | **93.45** | 95.1% |
 | PaDeLLM | 93.55 | 90.49 | **91.99** | 92.4% |
 | PaDeLLM (joint, paper format) | 94.47 | 93.35 | **93.91** | 94.2% |
+| PaDeLLM (joint, loss on `<mention n>` masked) | 94.39 | 92.93 | **93.66** | 93.7% |
 | OneStep | 95.12 | 94.75 | **94.93** | 93.4% |
 
 ### Latency (first 200 dev sentences, Colab T4, mean of 3 runs)
@@ -1028,6 +1029,8 @@ Only 1 of the 13,000 OneStep outputs was cut off at `max_new_tokens = 128`.
 
 ## Loss-Masking Variant: Why I Did Not Train It
 
+Update: after building the joint PaDeLLM in the paper's own format, the `<mention n>` template is in the output like in the paper, so I did train the loss-masking variant on that model. The results are in "Loss-Masking Ablation on the Joint PaDeLLM" below. This section explains why it did not make sense for my first, two-adapter PaDeLLM.
+
 My plan had a loss-masking variant: train the PaDeLLM mention model again with the loss masked on the mention-index template tokens, and compare it on dev. I decided not to train it, because in my design the template is already masked. This section explains why.
 
 ### What the paper does
@@ -1247,3 +1250,49 @@ Each result comes from one training run. A difference of about 2 F1 points is ve
 1. Does one joint model count better than a separate counter adapter? Slightly (96.9% vs 96.5% label count accuracy), but its recall is much better.
 2. Does that close the F1 gap with OneStep? About two thirds of it (from 2.9 to 1.0 F1 points).
 3. Does the joint PaDeLLM still lose to OneStep? Yes, by 1.0 F1 point. At my scale (1.1B with LoRA), OneStep beats PaDeLLM even when PaDeLLM is built the paper's way, which is different from the paper's result.
+
+
+## Loss-Masking Ablation on the Joint PaDeLLM
+
+My joint PaDeLLM uses the paper's format, so the `<mention n>` template is in the output, between the count and the mention. This makes the paper's "+ Loss ignoring" ablation (Table 6) possible: train the same model again, but without loss on the template tokens, and compare on dev.
+
+### What is masked
+
+Only the `<mention n>` tokens are masked. The code always adds them at inference, so the model never has to write them. The `\n` after the count is not masked, because at inference step 1 the model has to write it to finish the count.
+
+```text
+tokens:    ... <num>   2   \n   <  mention ▁1  >   J apan </s>
+standard:  -100 ...    2   \n   <  mention ▁1  >   J apan </s>
+masked:    -100 ...    2   \n  -100 -100  -100 -100 J apan </s>
+```
+
+Labels with zero mentions (`0 </s>`) have no template, so they are the same in both versions.
+
+In 3 of the 23,499 mention examples the gold mention starts with punctuation (`, Inc.`, `.Giuseppe Citterio`, `.Robbie McEwen`). The tokenizer merges `>` with that character into one token (`>,` or `>.`), which is half template and half mention, so it is not masked. I checked all 62,878 training examples: in every mention example exactly the `<mention n>` tokens are masked, and the count, `\n`, the mention and EOS are still in the loss.
+
+Everything else is the same as the standard joint model: same data, same LoRA settings, 2 epochs, same inference script. Command:
+
+```bash
+python -m src.training.train_padellm_together --mask_template --output_dir results/training_padellm_together_masked
+python -m src.inference.infer_padellm_together --adapter_dir results/training_padellm_together_masked --mode batch --num_runs 1 --output_path results/padellm_together_masked_dev_full.json
+```
+
+### Results (dev, 3,250 sentences)
+
+| Joint PaDeLLM | Precision | Recall | F1 | Label count accuracy | All 4 counts right | Count match |
+|---|---|---|---|---|---|---|
+| Standard (template loss counted, like the paper) | 94.47 | 93.35 | **93.91** | 96.94% | 91.05% | 94.2% |
+| Loss on `<mention n>` masked | 94.39 | 92.93 | **93.66** | 96.97% | 90.68% | 93.7% |
+| Difference | −0.08 | −0.42 | **−0.25** | +0.03 | −0.37 | −0.5 |
+
+Masked model: TP 5522, FP 328, FN 420 (TP + FN = 5,942).
+
+### What I found
+
+**1. Masking the template makes almost no difference** (−0.25 F1). Counting is the same (96.97% vs 96.94% label count accuracy), and the small drop is in recall.
+
+**2. This matches the paper,** which calls the effect of ignoring the template loss negligible.
+
+**3. The difference is too small to call real.** Each model comes from one training run, and −0.25 F1 is within the difference I would expect between two runs of the same model. So my conclusion is that masking the template loss neither helps nor hurts at my scale.
+
+

@@ -245,8 +245,10 @@ def main():
     generate_predictions(model,tokenizer,raw_examples[:args.num_warmup],args.max_new_tokens,args.mode)
 
     run_latencies=[]
+    latencies_per_run=[]
     for run in range(args.num_runs):
         run_predictions,latencies=generate_predictions(model,tokenizer,raw_examples,args.max_new_tokens,args.mode)
+        latencies_per_run.append(latencies)
         if run==0:
             predictions=run_predictions   
         run_latencies.append(statistics.mean(latencies))
@@ -265,6 +267,7 @@ def main():
     final_count_match=0  #sentences where number of predicted mentions equals number of gold mentions
     empty_outputs=0
     hit_max_tokens_count=0
+    sentence_records=[]
 
     for sentence_id,sentence_data in enumerate(raw_examples):
         gold_mentions=bio_to_mention_conv(sentence_data["tokens"],sentence_data["bio_tags"])
@@ -288,6 +291,14 @@ def main():
 
         if len(predicted_pairs)==len(gold_mentions):
             final_count_match+=1
+
+        sentence_records.append({
+            "sentence_id":sentence_id,
+            "sentence":" ".join(sentence_data["tokens"]),
+            "gold_mentions":gold_mentions,
+            "final_mentions":predicted_pairs,
+            "latency_ms_per_run":[latencies[sentence_id] for latencies in latencies_per_run],
+        })
 
     precision=total_true_positive/(total_true_positive+total_false_positive) if (total_true_positive+total_false_positive)>0 else 0.0
     recall=total_true_positive/(total_true_positive+total_false_negative) if (total_true_positive+total_false_negative)>0 else 0.0
@@ -324,6 +335,12 @@ def main():
     print(f"Saved metrics to {metrics_path}")
 
     save_predictions(predictions=predictions,output_file=args.output_file)
+
+    records_path=args.output_file.replace(".jsonl","_sentences.jsonl")
+    with open(records_path,"w",encoding="utf-8") as f:
+        for record in sentence_records:
+            f.write(json.dumps(record,ensure_ascii=False)+"\n")
+    print(f"Saved {len(sentence_records)} sentence records to {records_path}")
     
    
 

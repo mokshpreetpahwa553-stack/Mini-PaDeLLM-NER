@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 import time
 import statistics
+from src.data.bio_to_mentions_converter import bio_to_mention_conv
 
 def load_model_and_tokenizer(model_name,adapter_dir): 
     tokenizer = AutoTokenizer.from_pretrained(model_name)
@@ -175,6 +176,7 @@ def main():
     )
 
     run_latencies=[]
+    sentence_times_per_run=[]
     for run in range(args.num_runs):
         run_predictions = generate_predictions(
             model=model,
@@ -188,6 +190,7 @@ def main():
         sentence_times={}
         for prediction in run_predictions:
             sentence_times[prediction["sentence_id"]]=sentence_times.get(prediction["sentence_id"],0.0)+prediction["time_ms"]
+        sentence_times_per_run.append(sentence_times)
         run_latencies.append(statistics.mean(sentence_times.values()))
         print(f"Run {run+1}/{args.num_runs}: avg latency {run_latencies[-1]:.1f} ms/sentence")
 
@@ -211,6 +214,18 @@ def main():
     print(f"Saved latency to {latency_path}")
 
     save_predictions(predictions=predictions,output_file=args.output_file)
+
+    records_path=args.output_file.replace(".jsonl","_sentences.jsonl")
+    with open(records_path,"w",encoding="utf-8") as f:
+        for sentence_id,sentence_data in enumerate(raw_examples):
+            record={
+                "sentence_id":sentence_id,
+                "sentence":" ".join(sentence_data["tokens"]),
+                "gold_mentions":bio_to_mention_conv(sentence_data["tokens"],sentence_data["bio_tags"]),
+                "latency_ms_per_run":[sentence_times[sentence_id] for sentence_times in sentence_times_per_run],
+            }
+            f.write(json.dumps(record,ensure_ascii=False)+"\n")
+    print(f"Saved {len(raw_examples)} sentence records to {records_path}")
     
    
 

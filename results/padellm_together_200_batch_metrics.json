@@ -13,11 +13,11 @@
   "final_mention_count_match": 0.985,
   "label_count_accuracy": 0.98875,
   "sentence_count_accuracy": 0.97,
-  "avg_latency_ms": 383.1254192266897,
-  "std_latency_ms": 10.978458490427194,
+  "avg_latency_ms": 424.7630945600046,
+  "std_latency_ms": 3.546811888516717,
   "latency_per_run_ms": [
-    370.45170481501145,
-    389.70573707503036,
-    389.2188157900273
+    428.5879807049696,
+    421.582755964987,
+    424.1185470100572
   ]
 }

@@ -276,7 +276,7 @@ def run_one_sentence(sentence_id,sentence_data,models,args):
 
     predicted_mentions=de_deplication(raw_mentions)
 
-    return predicted_counts,predicted_mentions,latency_ms
+    return predicted_counts,predicted_mentions,latency_ms,raw_mentions
 
 
 def main():
@@ -342,12 +342,14 @@ def main():
     total_true_positive,total_false_positive,total_false_negative=0,0,0
     final_count_match=0  #sentences where number of final mentions quals to number of gold mentions
     run_latencies=[]
+    sentence_records=[]
     for run in range(args.num_runs):
         sentence_latencies=[]
         for sentence_id,sentence_data in enumerate(examples):
-            predicted_counts,predicted_mentions,latency_ms=run_one_sentence(sentence_id,sentence_data,models,args)
+            predicted_counts,predicted_mentions,latency_ms,raw_mentions=run_one_sentence(sentence_id,sentence_data,models,args)
             sentence_latencies.append(latency_ms)
             if run>0:
+                sentence_records[sentence_id]["latency_ms_per_run"].append(latency_ms)
                 continue
             tokens=sentence_data["tokens"]
 
@@ -380,6 +382,18 @@ def main():
             if len(predicted_pairs)==len(gold_mentions):
                 final_count_match+=1
             all_predictions.extend(predicted_mentions)
+            sentence_records.append({
+                "sentence_id":sentence_id,
+                "sentence":" ".join(tokens),
+                "gold_mentions":gold_mentions,
+                "gold_counts":gold_counts,
+                "predicted_counts":{label:predicted_counts[label]["count"] for label in LABELS},
+                "count_raw_outputs":{label:predicted_counts[label]["raw_output"] for label in LABELS},
+                "raw_mentions":[{"label":m["label"],"mention_index":m["mention_index"],"mention":m["mention"],
+                                 "prediction":m["prediction"],"probability":m["probability"],"status":m["status"]} for m in raw_mentions],
+                "final_mentions":predicted_pairs,
+                "latency_ms_per_run":[latency_ms],
+            })
         run_latencies.append(statistics.mean(sentence_latencies))
         print(f"Run {run+1}/{args.num_runs}: avg latency {run_latencies[-1]:.1f} ms/sentence")
 
@@ -427,6 +441,12 @@ def main():
         json.dump(all_predictions, f, indent=2, ensure_ascii=False)
 
     print(f"Saved {len(all_predictions)} predictions to {args.output_path}")
+
+    records_path=args.output_path.replace(".json","_sentences.jsonl")
+    with open(records_path,"w",encoding="utf-8") as f:
+        for record in sentence_records:
+            f.write(json.dumps(record,ensure_ascii=False)+"\n")
+    print(f"Saved {len(sentence_records)} sentence records to {records_path}")
 
 
 if __name__ == "__main__":
