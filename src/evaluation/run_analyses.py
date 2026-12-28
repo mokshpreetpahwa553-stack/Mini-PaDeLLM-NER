@@ -87,6 +87,8 @@ def analysis_a():
     for method in output:
         output[method]["speedup_vs_autoreg"]={b:output["AutoReg-Struct"][b]["mean_ms"]/output[method][b]["mean_ms"] for b in BUCKETS}
 
+    output["by_most_mentions_under_one_label"]=analysis_a_one_label()
+
     with open(ANALYSIS_DIR+"analysis_a_latency_vs_mentions.json","w",encoding="utf-8") as f:
         json.dump(output,f,indent=1)
     plot_a(output)
@@ -95,6 +97,45 @@ def analysis_a():
     print("method".ljust(28),*[b.rjust(8) for b in BUCKETS])
     for method,_ in LATENCY_RUNS:
         print(method.ljust(28),*[f"{output[method][b]['mean_ms']:8.1f}" for b in BUCKETS])
+    return output
+
+
+def most_mentions_under_one_label(record):
+    counts=Counter(label for label,_ in record["gold_mentions"])
+    return max(counts.values()) if counts else 0
+
+
+def analysis_a_one_label():
+    #same as above, but groups by the most gold mentions under ONE label (0, 1, 2, 3+)
+    #OneStep writes all mentions of a label one after another, PaDeLLM writes every mention in its own sequence,
+    #so long same-label lists should be where PaDeLLM wins
+    one_label_buckets=["0","1","2","3+"]
+    one_label_bucket=lambda n:"3+" if n>=3 else str(n)
+    output={"groups":{}}
+    for method,file_name in LATENCY_RUNS:
+        records=load_records(file_name)
+        output["groups"][method]={}
+        for b in one_label_buckets:
+            latencies=[statistics.mean(r["latency_ms_per_run"]) for r in records if one_label_bucket(most_mentions_under_one_label(r))==b]
+            output["groups"][method][b]={"n":len(latencies),"mean_ms":statistics.mean(latencies)}
+
+    #sentences with 4+ mentions in total, split by whether one label has 3 or more of them
+    joint={r["sentence_id"]:r for r in load_records("padellm_together_200_multi")}
+    onestep={r["sentence_id"]:r for r in load_records("onestep_200_multi")}
+    output["four_plus_total_split"]={}
+    for name,condition in [("at most 2 under any label",lambda n:n<=2),("3 or more under one label",lambda n:n>=3)]:
+        ids=[i for i,r in joint.items() if len(r["gold_mentions"])>=4 and condition(most_mentions_under_one_label(r))]
+        joint_ms=statistics.mean(statistics.mean(joint[i]["latency_ms_per_run"]) for i in ids)
+        onestep_ms=statistics.mean(statistics.mean(onestep[i]["latency_ms_per_run"]) for i in ids)
+        output["four_plus_total_split"][name]={"n":len(ids),"joint_multi_ms":joint_ms,"onestep_multi_ms":onestep_ms,"onestep_over_joint":onestep_ms/joint_ms}
+
+    print("\nAnalysis A, grouped by the most mentions under one label (joint multi vs OneStep multi, ms)")
+    for b in one_label_buckets:
+        j=output["groups"]["PaDeLLM joint multi"][b]
+        o=output["groups"]["OneStep multi"][b]
+        print(f"{b:>3} n={j['n']:3}  joint {j['mean_ms']:7.1f}  OneStep {o['mean_ms']:7.1f}  ratio {o['mean_ms']/j['mean_ms']:.2f}")
+    for name,o in output["four_plus_total_split"].items():
+        print(f"4+ total, {name}: n={o['n']}  joint {o['joint_multi_ms']:.1f}  OneStep {o['onestep_multi_ms']:.1f}  ratio {o['onestep_over_joint']:.2f}")
     return output
 
 

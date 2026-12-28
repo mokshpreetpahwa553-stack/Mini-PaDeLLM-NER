@@ -10,10 +10,10 @@ Reproduce the core PaDeLLM-NER pipeline at a scale feasible using free GPU resou
 
 - Task: English Named Entity Recognition
 - Dataset: CoNLL2003 English subset
-- Base model: To be decided
-- Fine-tuning: QLoRA
+- Base model: TinyLlama-1.1B-Chat-v1.0
+- Fine-tuning: LoRA (r = 8)
 - Inference: Two-step parallel decoding
-- Serving: FastAPI and Docker
+- Serving: FastAPI and Docker (not done yet)
 - Metrics: Entity-level precision, recall, F1, latency, and speedup
 
 
@@ -73,6 +73,9 @@ In short:
 - The speedup depends on the sentence. On sentences with no entities the
   joint PaDeLLM is 14× faster than AutoReg-Struct, on sentences with 4 or
   more it is about 5× faster (Analysis A).
+- PaDeLLM is clearly faster than OneStep only when one label has many
+  mentions: with 3 or more mentions under one label it is 2.3× faster
+  (Multi), with at most 1 per label OneStep is faster (Analysis A).
 - Removing a mention predicted under two labels (de-duplication) helps a
   little, +0.2 F1 (Analysis C). About 12 to 22% of the errors I checked are
   problems in the gold annotation, not in the model (Analysis B).
@@ -313,7 +316,7 @@ Each prompt has a single integer target, such as `0`, `1`, or `2`.
 This is separate from the AutoRegStruct baseline and from PaDeLLM Step 2
 mention generation.
 
-## Data
+### Data
 
 The count-prediction examples are created from CoNLL-2003 BIO tags.
 
@@ -326,7 +329,7 @@ For the overfit test, I used 8 sentences from the CoNLL-2003 training
 split. Since each sentence produces four count-prediction examples, this
 gives 32 training examples.
 
-## Training
+### Training
 
 I fine-tuned TinyLlama/TinyLlama-1.1B-Chat-v1.0 using LoRA.
 
@@ -346,7 +349,7 @@ I fine-tuned TinyLlama/TinyLlama-1.1B-Chat-v1.0 using LoRA.
 Prompt tokens were masked with `-100`, so the model was trained only to
 predict the integer count and EOS token.
 
-## Evaluation
+### Evaluation
 
 After training, I evaluated the model on the same 8 overfit sentences.
 The evaluation creates four prompts per sentence, batches them, and
@@ -356,7 +359,7 @@ An output is counted as correct only if it is exactly an integer and
 matches the gold count. Outputs with extra text, empty strings, or
 non-integer responses are marked as malformed.
 
-## Commands
+### Commands
 
 overfit 8 sentences
 ```bash
@@ -368,7 +371,7 @@ Evaluation
 python -m src.inference.evaluate_padellm_counter_overfit --adapter_dir results/padellm_counter_overfit --num_sentences 8 --batch_size 4
 ```
 
-## Result
+### Result
 
 The PaDeLLM count-prediction model achieved:
 
@@ -591,7 +594,7 @@ This makes it easier to identify whether errors come from:
 - Adapter loading
 
 
-## Onestep Training and Infernece
+## OneStep Training and Inference
 
 I implemented and validated the OneStep NER pipeline using a causal language model fine-tuned with LoRA.
 
@@ -923,6 +926,8 @@ Speedup = AutoReg latency / PaDeLLM latency.
 
 Multi (± 1.2) and AutoReg-Struct (± 5.6) were stable in the same session, so this is not a bug in the timing code. My best guess is that Batch keeps the GPU busier, so the T4 heats up and slows itself down. I report the first measurement because it ran in the same sequence as Multi and AutoReg-Struct. The rerun agrees within 3% (3.37× instead of 3.46×), so the conclusion does not change: PaDeLLM-Batch is about 3.4× faster than AutoReg-Struct.
 
+Update (26 Dec, one session): in a later session the Batch runs did not drift (356.6, 355.0, 351.5 ms, std 2.6). So the drift was probably something about that Colab session, not about Batch itself.
+
 
 ### Deviations from the paper (so far)
 
@@ -1031,6 +1036,8 @@ Only 1 of the 13,000 OneStep outputs was cut off at `max_new_tokens = 128`.
 
 **4. PaDeLLM is only faster in the ideal Multi setting, and only by about 6%** (259.9 vs 276.4 ms). This is where generating every mention separately pays off: a label with several mentions finishes sooner when every mention runs at the same time.
 
+Update (26 Dec, one session): with all methods measured in one Colab session, PaDeLLM-Multi is about 10% faster than OneStep-Multi (251.6 vs 279.9 ms). See "Analyses" at the end.
+
 **5. The trade-off on this data:** PaDeLLM's per-mention parallelism buys about 6% speed in the ideal Multi setting and costs about 3 F1 points compared with OneStep.
 
 ### Notes
@@ -1113,6 +1120,8 @@ The bigger difference is one joint model versus two separate adapters. In the pa
 The paper also reports OneStep (Table 11): CoNLL03 F1 91.36, mean 82.87, below PaDeLLM's 85.06. Its mean latency is 390.93 ms, versus 267.39 ms for PaDeLLM-Multi. So in the paper, OneStep is both slower and less accurate than PaDeLLM.
 
 My results are different. My OneStep has the best F1 on dev (94.93, versus 91.99 for my PaDeLLM), and it is only about 6% slower than PaDeLLM in the Multi setting. A likely reason is my separate counter adapter: OneStep has no counting step, so it cannot lose mentions by undercounting.
+
+Update (26 Dec, one session): measured in one session the gap is about 10% (251.6 vs 279.9 ms), so OneStep is still slower than PaDeLLM in Multi, but by less than in the paper.
 
 To test this, I also built PaDeLLM in the paper's own format, with one model for counting and mentions. It is described in "Joint PaDeLLM (Paper Format)" below.
 
@@ -1251,7 +1260,11 @@ Sanity checks: TP + FN = 393, the same as the other methods, and Batch and Multi
 
 **6. The joint PaDeLLM is the fastest method in the Multi setting** (238.1 ms, 5.37× faster than AutoReg-Struct), about 8% faster than my two-adapter PaDeLLM (259.9 ms) and 14% faster than OneStep (276.4 ms). A likely reason is the shorter count step: the joint model writes `2` and stops at the newline (2 tokens), while my separate counter wrote `▁2</s>` (3 tokens). In Multi every chain starts with the count, so one token less per chain shows directly in the latency.
 
+Update (26 Dec, one session): it is still the fastest in Multi (240.0 ms), about 5% faster than my two-adapter PaDeLLM (251.6 ms) and 14% faster than OneStep (279.9 ms). Analysis A (finding 7) supports the shorter count step: with 0 mentions, where the chain is only the count, the joint PaDeLLM is 34 ms faster.
+
 **7. In Batch, all parallel methods are about the same** (366 to 383 ms, about 3.3× to 3.5× faster than AutoReg-Struct). The joint PaDeLLM is slightly slower here, probably because its prompts are longer (`text:` ... `entity type:` ..., and the mention prompts also contain the count). Its Batch runs drift upward (370.5, 389.7, 389.2 ms), like my first PaDeLLM's Batch runs.
+
+Update (26 Dec, one session): the part about the joint PaDeLLM being slower was wrong, it came from comparing different sessions. In one session it is the same as my two-adapter PaDeLLM (353.1 vs 354.4 ms), and its runs drift much less (348.3, 353.7, 357.4 ms).
 
 **8. On these 200 sentences the joint PaDeLLM has the highest F1** (97.83, above OneStep's 95.79), but on the full dev set OneStep is still ahead (94.93 vs 93.91). The full dev set has 5,942 mentions and these 200 sentences only 393, so I trust the full dev result for accuracy.
 
@@ -1367,6 +1380,24 @@ All numbers in ms per sentence. The 4+ group has sentences with 4 to 9 mentions.
 
 **7. The joint PaDeLLM's shorter count step shows with 0 mentions.** There the whole chain is only the count, and the joint PaDeLLM is 34 ms faster than the two-adapter one (80.8 vs 114.9 ms). This fits my guess in "Joint PaDeLLM" (finding 6): the joint model writes `0` and stops, my separate counter wrote `▁0</s>`, one token more. With 1 or more mentions the difference is only about 6 ms.
 
+**8. What really matters is how many mentions one label has, not how many the sentence has in total.** I grouped the same 200 sentences again, this time by the most gold mentions under one label:
+
+| Most mentions under one label | Sentences | Joint PaDeLLM (Multi) | OneStep (Multi) | OneStep ÷ PaDeLLM |
+|---|---|---|---|---|
+| 0 | 40 | **80.8** | 152.8 | 1.89 |
+| 1 | 87 | 252.5 | **179.0** | 0.71 |
+| 2 | 59 | **297.4** | 380.6 | 1.28 |
+| 3+ | 14 | **375.5** | 845.4 | **2.25** |
+
+The clearest test is to take only the sentences with 4 or more mentions in total and split them:
+
+| 4+ mentions in total, and | Sentences | Joint PaDeLLM (Multi) | OneStep (Multi) | OneStep ÷ PaDeLLM |
+|---|---|---|---|---|
+| at most 2 under any label | 32 | 320.9 | 424.5 | 1.32 |
+| 3 or more under one label | 12 | 379.8 | 888.5 | **2.34** |
+
+Same number of entities, but the gap almost doubles when they are in one label. This is because OneStep already runs the four labels in parallel, so it only gets slow when one label has a long list, which it has to write one mention after another (like the 8 cyclists in Analysis B, example 1). With at most 1 mention per label, OneStep is faster, even if the sentence has 4 entities. So PaDeLLM pays off on text that lists many entities of the same type (score tables, lists of players or companies). On CoNLL-2003 most sentences do not, which is why OneStep is so close on average. The groups with 3+ are small (14 and 12 sentences), so these numbers are rough.
+
 One thing to keep in mind: sentences with more mentions are also longer (about 7 words with 0 or 1 mention, about 23 words with 3 or more), so part of the growth comes from the longer prompt, not only from the mentions. And the group with 3 mentions has only 15 sentences.
 
 ### B. Error analysis of PaDeLLM
@@ -1460,7 +1491,3 @@ OneStep has the same problem (69 mentions under two labels on full dev, 66 of th
 **3. So de-duplication helps a little, in all three models:** +0.16 to +0.25 F1. It raises precision by about 0.6 to 0.8 points and costs about 0.3 points of recall.
 
 **4. The probability is not a very good judge.** Both labels often have a probability close to 1.0 (`FTSE`: both 1.0), because each label is generated separately and the model is sure in both. A judge that looks at both labels together would need another model call, which is against the idea of PaDeLLM.
-
-### Cleaning up
-
-The 23 Dec latency files that were in `results/` (and overwrote `results/padellm_together_200_batch_metrics.json` from 16 Dec) are removed. All files for these analyses are in `results/analysis/`.
