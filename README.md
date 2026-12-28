@@ -39,37 +39,46 @@ full CoNLL-2003 training split for 2 epochs.
 | PaDeLLM (joint, loss on `<mention n>` masked) | 94.39 | 92.93 | **93.66** | 93.7% |
 | OneStep | 95.12 | 94.75 | **94.93** | 93.4% |
 
-### Latency (first 200 dev sentences, Colab T4, mean of 3 runs)
+### Latency (first 200 dev sentences, Colab T4, mean of 3 runs, all in one session)
 
 | Method | F1 | Latency (ms / sentence) | Speedup vs AutoReg |
 |---|---|---|---|
-| AutoReg-Struct | 96.56 | 1278.6 | 1.00× |
-| PaDeLLM-Batch | 93.25 | 369.8 | **3.46×** |
-| PaDeLLM-Multi | 93.25 | 259.9 | **4.92×** |
-| OneStep-Batch | 95.79 | 365.7 | **3.50×** |
-| OneStep-Multi | 95.79 | 276.4 | **4.63×** |
-| PaDeLLM-Joint-Batch | 97.83 | 383.1 | **3.34×** |
-| PaDeLLM-Joint-Multi | 97.83 | 238.1 | **5.37×** |
+| AutoReg-Struct | 96.56 | 1288.5 ± 6.5 | 1.00× |
+| PaDeLLM-Batch | 93.25 | 354.4 ± 2.6 | **3.64×** |
+| PaDeLLM-Multi | 93.25 | 251.6 ± 5.1 | **5.12×** |
+| OneStep-Batch | 95.79 | 360.0 ± 1.5 | **3.58×** |
+| OneStep-Multi | 95.79 | 279.9 ± 5.2 | **4.60×** |
+| PaDeLLM-Joint-Batch | 97.83 | 353.1 ± 4.6 | **3.65×** |
+| PaDeLLM-Joint-Multi | 97.83 | 240.0 ± 0.5 | **5.37×** |
+
+All 7 latency runs in this table come from one Colab session (26 Dec). My first latency numbers (in the sections below) came from three different sessions (10, 12 and 16 Dec), and the same run can be up to 20% faster or slower in another session (see "Analyses" at the end). So only numbers from one session should be compared with each other.
 
 Every training and inference run used a Colab T4 GPU. The F1 on these 200 sentences is only a small sample (393 mentions), so I use the full dev set to compare accuracy and these 200 sentences to compare latency.
 
 In short:
 
-- PaDeLLM is about 3.5× faster than AutoReg-Struct on one GPU (Batch), and
-  about 4.9× faster when every sequence runs in parallel (Multi).
+- PaDeLLM is about 3.6× faster than AutoReg-Struct on one GPU (Batch), and
+  about 5.1× faster when every sequence runs in parallel (Multi).
 - The cost is about 1.5 F1 points on the full dev set. Precision stays close,
   but recall is lower, because the counter sometimes predicts too few
   mentions and those mentions are never generated.
 - PaDeLLM built in the paper's own format (one model for counting and
   mentions) gets 93.91 F1 on dev, 1.9 points above my two-adapter PaDeLLM and
   above AutoReg-Struct, like in the paper. It is also the fastest method in
-  the Multi setting (238.1 ms, 5.37× faster than AutoReg-Struct).
+  the Multi setting (240.0 ms, 5.37× faster than AutoReg-Struct).
 - OneStep (one sequence per label, labels in parallel) is as fast as PaDeLLM
   on one GPU and has the best F1 on dev (94.93). PaDeLLM is only faster in
-  the ideal Multi setting, by about 6% (259.9 vs 276.4 ms).
+  the ideal Multi setting, by about 10% (251.6 vs 279.9 ms), and the joint
+  PaDeLLM by about 14% (240.0 ms).
+- The speedup depends on the sentence. On sentences with no entities the
+  joint PaDeLLM is 14× faster than AutoReg-Struct, on sentences with 4 or
+  more it is about 5× faster (Analysis A).
+- Removing a mention predicted under two labels (de-duplication) helps a
+  little, +0.2 F1 (Analysis C). About 12 to 22% of the errors I checked are
+  problems in the gold annotation, not in the model (Analysis B).
 
-Full details are in "PaDeLLM Evaluation on Dev", "Latency Harness" and
-"OneStep Full Training and Evaluation" below.
+Full details are in "PaDeLLM Evaluation on Dev", "Latency Harness",
+"OneStep Full Training and Evaluation" and "Analyses" below.
 Every run is also recorded in `results/results.csv`.
 
 ### Result files
@@ -79,13 +88,16 @@ Every number in the tables above comes from one of these files:
 | Run | Metrics (F1, counts, latency) | Predictions |
 |---|---|---|
 | AutoReg-Struct, full dev | `results/metrics_inferenced_autoreg_struct.json` | `results/inference_autoreg_struct.jsonl` |
-| AutoReg-Struct, 200 sentences | `results/padellm_eval/autoreg_200_metrics.json`, `results/padellm_eval/autoreg_200_latency.json` | – |
+| AutoReg-Struct, 200 sentences (10 Dec) | `results/padellm_eval/autoreg_200_metrics.json`, `results/padellm_eval/autoreg_200_latency.json` | – |
 | PaDeLLM (two adapters), full dev | `results/padellm_eval/padellm_dev_full_metrics.json` | `results/padellm_eval/padellm_dev_full.json` |
-| PaDeLLM (two adapters), 200 sentences | `results/padellm_eval/padellm_200_batch_metrics.json`, `padellm_200_batch_rerun_metrics.json`, `padellm_200_multi_metrics.json` | – |
+| PaDeLLM (two adapters), 200 sentences (10 Dec) | `results/padellm_eval/padellm_200_batch_metrics.json`, `padellm_200_batch_rerun_metrics.json`, `padellm_200_multi_metrics.json` | – |
 | OneStep, full dev | `results/onestep_dev_full_metrics.json` | `results/onestep_dev_full.jsonl` |
-| OneStep, 200 sentences | `results/onestep_200_batch_metrics.json`, `results/onestep_200_multi_metrics.json` | `results/onestep_200_batch.jsonl`, `results/onestep_200_multi.jsonl` |
+| OneStep, 200 sentences (12 Dec) | `results/onestep_200_batch_metrics.json`, `results/onestep_200_multi_metrics.json` | `results/onestep_200_batch.jsonl`, `results/onestep_200_multi.jsonl` |
 | PaDeLLM (joint, paper format), full dev | `results/padellm_together_dev_full_metrics.json` | `results/padellm_together_dev_full.json` |
-| PaDeLLM (joint, paper format), 200 sentences | `results/padellm_together_200_batch_metrics.json`, `results/padellm_together_200_multi_metrics.json` | `results/padellm_together_200_batch.json`, `results/padellm_together_200_multi.json` |
+| PaDeLLM (joint, paper format), 200 sentences (16 Dec) | `results/padellm_together_200_batch_metrics.json`, `results/padellm_together_200_multi_metrics.json` | `results/padellm_together_200_batch.json`, `results/padellm_together_200_multi.json` |
+| All 7 latency runs, 200 sentences, one session (26 Dec, the summary table) | `results/analysis/*_200_*metrics.json`, `results/analysis/autoreg_200_latency.json` | `results/analysis/*_200_*` and one `_sentences.jsonl` per run |
+| PaDeLLM full dev reruns with per-sentence records (two adapters, joint, joint masked) | `results/analysis/*_dev_full_metrics.json` | `results/analysis/*_dev_full.json`, `*_dev_full_sentences.jsonl` |
+| Analyses A, B, C | `results/analysis/analysis_a_latency_vs_mentions.json`, `analysis_b_errors.json`, `analysis_c_deduplication.json` | figure `results/analysis/latency_vs_mentions.png` |
 
 Trained LoRA adapters: `results/training_autoreg_struct`, `results/training_padellm_counter`, `results/training_padellm_data_builder/tinyllama_padellm_v1`, `results/training_onestep` and `results/training_padellm_together`.
 
@@ -1295,4 +1307,160 @@ Masked model: TP 5522, FP 328, FN 420 (TP + FN = 5,942).
 
 **3. The difference is too small to call real.** Each model comes from one training run, and −0.25 F1 is within the difference I would expect between two runs of the same model. So my conclusion is that masking the template loss neither helps nor hurts at my scale.
 
+## Analyses (Days 19 to 21)
 
+For these analyses I changed my inference scripts to also save one record per sentence (`_sentences.jsonl`): the sentence, gold mentions, predicted counts, every raw mention with its probability, the final mentions after de-duplication and the latency of every run. Then I ran everything again:
+
+- all 7 latency runs on the first 200 dev sentences, in **one** Colab session (26 Dec)
+- my two-adapter PaDeLLM, the joint PaDeLLM and the masked joint PaDeLLM on the full dev set
+
+The full dev reruns give exactly the same TP / FP / FN as before (5377/371/565, 5547/325/395 and 5522/328/420), so saving the records changed nothing.
+
+All three analyses come from these files, no GPU needed:
+
+```bash
+python -m src.evaluation.run_analyses
+```
+
+### Why everything was rerun in one session
+
+The same run on the same T4 type gives different latencies in different Colab sessions:
+
+| Run (200 sentences) | 10 / 16 Dec | 23 Dec | 26 Dec |
+|---|---|---|---|
+| PaDeLLM (two adapters) Batch | 369.8 | 399.4 | 354.4 |
+| PaDeLLM (two adapters) Multi | 259.9 | 268.5 | 251.6 |
+| PaDeLLM (joint) Batch | 383.1 | 424.8 | 353.1 |
+| AutoReg-Struct | 1278.6 | 1327.9 | 1288.5 |
+
+That is up to 20% for the same model and the same sentences. With numbers from different sessions, my earlier finding 7 in "Joint PaDeLLM" (the joint PaDeLLM is a bit slower in Batch) was wrong: in one session it is the same as the two-adapter PaDeLLM (353.1 vs 354.4 ms). If I had mixed the 23 Dec and 26 Dec files, I would have said the joint PaDeLLM is 12% faster in Batch, which is also wrong.
+
+### A. Latency vs number of gold mentions
+
+I put the 200 sentences into groups by how many gold mentions they have (0, 1, 2, 3, 4 or more). For every sentence I take the mean of its 3 runs, then the mean over the group.
+
+![Latency vs number of gold mentions](results/analysis/latency_vs_mentions.png)
+
+| Gold mentions | Sentences | AutoReg-Struct | PaDeLLM Batch | PaDeLLM Multi | Joint Batch | Joint Multi | OneStep Batch | OneStep Multi |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 40 | 1154.8 | 151.3 | 114.9 | 120.5 | **80.8** | 182.4 | 152.8 |
+| 1 | 68 | 1154.5 | 298.7 | 246.5 | 296.9 | 240.6 | 224.2 | **173.3** |
+| 2 | 33 | 1228.2 | 361.8 | 278.8 | 375.2 | 274.1 | 342.0 | **270.9** |
+| 3 | 15 | 1293.5 | 457.4 | 310.3 | 476.3 | **302.5** | 441.4 | 326.2 |
+| 4+ | 44 | 1660.6 | 584.3 | 343.2 | 593.0 | **337.0** | 716.9 | 551.1 |
+
+All numbers in ms per sentence. The 4+ group has sentences with 4 to 9 mentions.
+
+#### What I found
+
+**1. AutoReg-Struct hardly changes until 3 mentions** (1155 to 1294 ms) and is 44% slower at 4+. This is because of my output format: AutoReg-Struct always writes all four labels (`ORG: <none> <sep> PER: <none> <sep> ...`), so it writes about 30 tokens even for a sentence with no entities. A mention just replaces a `<none>`.
+
+**2. The parallel methods are the opposite: very cheap with no entities, and 3 to 5 times slower at 4+.** With no entities PaDeLLM only writes `0` for each label and never runs the mention step, and OneStep only writes `<none>`.
+
+**3. So the speedup over AutoReg-Struct depends a lot on the sentence.** The joint PaDeLLM (Multi) is 14.3× faster on sentences without entities, but only 4.9× faster on sentences with 4 or more. For the two-adapter PaDeLLM (Multi) it goes from 10.1× to 4.8×. The average speedups in the summary table hide this.
+
+**4. With many mentions PaDeLLM is clearly faster than OneStep, which is the paper's main idea.** From 1 to 4+ mentions the joint PaDeLLM (Multi) goes from 241 to 337 ms, but OneStep (Multi) goes from 173 to 551 ms. OneStep has to write all mentions of a label one after another, PaDeLLM writes every mention in its own sequence. At 4+ mentions the joint PaDeLLM is 39% faster than OneStep.
+
+**5. With 1 or 2 mentions OneStep is faster** (173 vs 241 ms with 1 mention). PaDeLLM has two steps one after the other (count, then mention), and each step has its own prompt. OneStep does it in one sequence. So PaDeLLM only pays off from about 3 mentions in a sentence. Most of my 200 sentences have 0 to 2 mentions (141 of 200), which is why OneStep is close to PaDeLLM on average.
+
+**6. In Batch this advantage is gone.** All three Batch methods get slower with more mentions, because one `generate` call is only as fast as its longest sequence and has more sequences to run. At 4+ OneStep Batch is the slowest (717 ms).
+
+**7. The joint PaDeLLM's shorter count step shows with 0 mentions.** There the whole chain is only the count, and the joint PaDeLLM is 34 ms faster than the two-adapter one (80.8 vs 114.9 ms). This fits my guess in "Joint PaDeLLM" (finding 6): the joint model writes `0` and stops, my separate counter wrote `▁0</s>`, one token more. With 1 or more mentions the difference is only about 6 ms.
+
+One thing to keep in mind: sentences with more mentions are also longer (about 7 words with 0 or 1 mention, about 23 words with 3 or more), so part of the growth comes from the longer prompt, not only from the mentions. And the group with 3 mentions has only 15 sentences.
+
+### B. Error analysis of PaDeLLM
+
+One error is one (sentence, label) pair where the final mentions of that label are not the gold mentions. I put every error into one of the paper's types:
+
+- **count mismatch:** the predicted count for that label is not the gold count
+- **index inaccuracy:** the count is right, but a mention has the wrong text (wrong span or not a mention of that label)
+- **ground-truth issue:** the gold annotation is the problem
+- **removed by de-dup:** count and mentions are right, but de-duplication removed a right mention (my own extra type)
+
+The first, second and fourth type are found automatically. For the ground-truth issues I took 50 random errors from each PaDeLLM (seed 42) and read all 100 myself. I only counted an error as a ground-truth issue when the gold annotation is clearly wrong or missing, or the sentence is split in the middle of a name so the model cannot see the whole name. Boundary conventions I may not like (for example `1993 BellSouth Classic` with the year, `Al Unser` without `Jr`) stay model errors.
+
+#### All errors (automatic types, full dev)
+
+| PaDeLLM | Errors | Count mismatch | Index inaccuracy | Removed by de-dup | Labels counted too low | Labels counted too high |
+|---|---|---|---|---|---|---|
+| Two adapters | 587 | 431 (73%) | 140 (24%) | 16 (3%) | 258 | 200 |
+| Joint (paper format) | 462 | 369 (80%) | 86 (19%) | 7 (2%) | 198 | 200 |
+
+#### 50 random errors each, checked by hand
+
+| PaDeLLM | Count mismatch | Index inaccuracy | Ground-truth issue | Removed by de-dup |
+|---|---|---|---|---|
+| Two adapters | 31 | 11 | 6 | 2 |
+| Joint (paper format) | 30 | 9 | 11 | 0 |
+
+The ground-truth issues I found:
+
+- **sentence split in the middle of a name:** `Leading results at the Berlin` / `Grand Prix ...`, `... asset-St .` / `Louis based thrift .`, `Result of the Tattersalls Breeders` / `Stakes , a race ...`
+- **sports teams labelled LOC:** `gave Texas a 2-0 lead`, `one Montreal hit` (the model says ORG), and `SAN FRANCISCO AT NEW YORK`, where one team is ORG and the other LOC
+- **nationality adjectives labelled LOC:** `Philippine president`, `Bahraini village` (CoNLL uses MISC for these, and the model says MISC)
+- **missing or wrong gold:** `said Cotti` has no PER, `NYMEX` has no ORG, `Burj al-Laqlaq Society` is LOC, the dateline `BIRMINGHAM , England` has BIRMINGHAM as ORG
+
+#### Five worked examples
+
+**1. Count mismatch, too low** (both PaDeLLMs, sentence 1783):
+`France ( Cyril Bos , Philippe Ermenault , Jean-Michel Monin , Francis Moreau ) 4:05.104 beat Germany ( Guido Fulst , Danilo Hondo , Thorsten Rund , Heiko Szonn )`
+Gold has 8 PER, both models count 5. The 5 mentions they write are all right, but 3 people are never generated. This is the error type that only exists in PaDeLLM: once the count is too low, the mention step cannot fix it.
+
+**2. Count mismatch, too high and repeated** (both PaDeLLMs, sentence 3218):
+`... Michael Collins , the Irish Republican Army 's Director of Intelligence who fought for Irish independence ...`
+Gold has one MISC (`Irish`, the second one), because the first `Irish` is part of the ORG. Both models count 2 MISC, and `<mention 2>` just repeats `Irish`. So one FP. In the full dev set 27 to 32 of the 200 labels counted too high are like this: the extra mention is a repeat.
+
+**3. Index inaccuracy** (two-adapter PaDeLLM, sentence 1072):
+`" It appears that August is showing an economy again reversing course ... , " said economist Lynn Reaser of Barnett Banks Inc. ...`
+The counter correctly says 1 PER, but the mention step writes `August` instead of `Lynn Reaser`. The joint PaDeLLM gets it right (`Lynn Reaser`, probability 1.0).
+
+**4. Ground-truth issue** (both PaDeLLMs, sentence 2517):
+`Mike Oquist allowed one Montreal hit in the ninth .`
+Here `Montreal` is the baseball team, so ORG, and that is what both models predict. Gold says LOC, so this counts as one FP and one FN, but the model is right.
+
+**5. Removed by de-dup** (two-adapter PaDeLLM, sentence 1428):
+`FTSE close $ 21.25 $ 1000.0`
+The model predicts `FTSE` as ORG and as MISC, both with probability 1.0 (rounded). De-duplication keeps the label with the highest probability, here ORG, so the right MISC mention is removed. The joint PaDeLLM only predicts MISC.
+
+#### What I found
+
+**1. Counting is the main problem.** 73% (two adapters) and 80% (joint) of all errors have a wrong count. In the hand-checked samples it is 31 and 30 of 50.
+
+**2. This answers the open question from "Joint PaDeLLM" (finding 5).** The joint PaDeLLM has 60 fewer labels counted too low (198 vs 258), and 54 fewer index inaccuracies (86 vs 140). Labels counted too high stay the same (200). So the joint model's higher recall comes from both: it misses fewer mentions by undercounting, and it writes the right mention text more often.
+
+**3. Some "errors" are problems in CoNLL-2003.** 6 of 50 (12%) for the two-adapter PaDeLLM and 11 of 50 (22%) for the joint one. As the model gets better, more of what is left are annotation problems. With 50 examples each these percentages are rough.
+
+**4. When a count is too high, the model often repeats a mention** (example 2). This could be fixed after generation by removing exact repeats when the text appears only once in the sentence. I did not do this, because it is not in the paper.
+
+**5. De-duplication removes a right mention only rarely** (16 and 7 times in the full dev set, 2 and 0 in the samples). Analysis C looks at this in detail.
+
+### C. Mentions predicted under more than one label, with and without de-duplication
+
+PaDeLLM predicts every label separately, so the same text can come out under two labels (`Washington` as PER and LOC). The paper's de-duplication keeps only the label with the highest probability. Here I count how often this happens and compare F1 with and without de-duplication. Nothing is retrained: "without" uses all raw mentions, "with" uses the final mentions. I checked that running `de_deplication` on the raw mentions gives exactly the saved final mentions in all 3,250 sentences.
+
+| Model (full dev) | Mentions under 2 labels | De-dup kept the right label | Kept a wrong label | No label right | F1 without de-dup | F1 with de-dup | Difference |
+|---|---|---|---|---|---|---|---|
+| PaDeLLM (two adapters) | 65 | 44 | 20 | 1 | 91.82 | 91.99 | +0.18 |
+| PaDeLLM (joint) | 64 | 42 | 15 | 7 | 93.65 | 93.91 | +0.25 |
+| PaDeLLM (joint, masked) | 56 | 36 | 17 | 3 | 93.49 | 93.66 | +0.16 |
+
+Without de-dup, precision / recall: two adapters 92.83 / 90.83, joint 93.70 / 93.60, joint masked 93.77 / 93.22.
+
+The most common pairs are LOC+ORG (cities that are also sports teams), LOC+MISC (`Bahraini`, `European`) and MISC+ORG. For none of these mentions does gold have the same text under two labels, so keeping only one label never loses a gold mention by itself.
+
+OneStep has the same problem (69 mentions under two labels on full dev, 66 of them with one right label), but it has no probabilities, so the paper's de-duplication cannot be used and every one of them costs at least one FP.
+
+#### What I found
+
+**1. It happens, but not often:** about 60 mentions per model, about 1% of all predicted mentions.
+
+**2. De-duplication picks the right label about 2 out of 3 times** (44 of 65, 42 of 64, 36 of 56). When it is right, it removes a FP. When it is wrong, it turns a TP into a FN, like `FTSE` in example 5 of Analysis B.
+
+**3. So de-duplication helps a little, in all three models:** +0.16 to +0.25 F1. It raises precision by about 0.6 to 0.8 points and costs about 0.3 points of recall.
+
+**4. The probability is not a very good judge.** Both labels often have a probability close to 1.0 (`FTSE`: both 1.0), because each label is generated separately and the model is sure in both. A judge that looks at both labels together would need another model call, which is against the idea of PaDeLLM.
+
+### Cleaning up
+
+The 23 Dec latency files that were in `results/` (and overwrote `results/padellm_together_200_batch_metrics.json` from 16 Dec) are removed. All files for these analyses are in `results/analysis/`.

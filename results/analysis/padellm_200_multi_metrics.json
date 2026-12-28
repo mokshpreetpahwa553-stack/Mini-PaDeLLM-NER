@@ -1,5 +1,5 @@
 {
-  "mode": "batch",
+  "mode": "multi",
   "num_sentences": 200,
   "num_runs": 3,
   "num_warmup": 5,
@@ -13,11 +13,11 @@
   "final_mention_count_match": 0.915,
   "label_count_accuracy": 0.95625,
   "sentence_count_accuracy": 0.87,
-  "avg_latency_ms": 399.43180848333213,
-  "std_latency_ms": 2.4867252869101826,
+  "avg_latency_ms": 251.5567127099924,
+  "std_latency_ms": 5.131930767159287,
   "latency_per_run_ms": [
-    402.30173067502164,
-    397.9164570099874,
-    398.07723776498733
+    245.7274952549642,
+    255.39429559500604,
+    253.54834728000696
   ]
 }

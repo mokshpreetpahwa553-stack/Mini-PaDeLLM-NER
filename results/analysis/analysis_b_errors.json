@@ -1,0 +1,2054 @@
+{
+ "padellm_dev_full": {
+  "errors_total": 587,
+  "errors_total_by_auto_category": {
+   "count mismatch": 431,
+   "removed by de-dup": 16,
+   "index inaccuracy": 140
+  },
+  "sample_size": 50,
+  "seed": 42,
+  "sample_by_category": {
+   "count mismatch": 31,
+   "ground-truth issue": 6,
+   "index inaccuracy": 11,
+   "removed by de-dup": 2
+  },
+  "sample_count_mismatch_direction": {
+   "under-count": 21,
+   "over-count": 10
+  },
+  "label_count_errors": {
+   "under_count": 258,
+   "over_count": 200,
+   "over_count_repeating_a_mention": 32
+  },
+  "sample": [
+   {
+    "sentence_id": 9,
+    "label": "ORG",
+    "sentence": "At the Oval , Surrey captain Chris Lewis , another man dumped by England , continued to silence his critics as he followed his four for 45 on Thursday with 80 not out on Friday in the match against Warwickshire .",
+    "gold": [
+     "Surrey",
+     "Warwickshire"
+    ],
+    "predicted": [
+     "Surrey"
+    ],
+    "raw_before_dedup": [
+     "Surrey"
+    ],
+    "gold_count": 2,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 63,
+    "label": "LOC",
+    "sentence": "June 28-30 v Hampshire ( three days )",
+    "gold": [],
+    "predicted": [
+     "Hampshire"
+    ],
+    "raw_before_dedup": [
+     "Hampshire"
+    ],
+    "gold_count": 0,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 74,
+    "label": "LOC",
+    "sentence": "August 16-18 v Kent ( three days )",
+    "gold": [],
+    "predicted": [
+     "Kent"
+    ],
+    "raw_before_dedup": [
+     "Kent"
+    ],
+    "gold_count": 0,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 101,
+    "label": "ORG",
+    "sentence": "SOCCER - ROTOR FANS LOCKED OUT AFTER VOLGOGRAD VIOLENCE .",
+    "gold": [
+     "ROTOR"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 107,
+    "label": "ORG",
+    "sentence": "Lying three points behind Alania and two behind Dynamo Moscow , the Volgograd side have a game in hand over the leaders and two over the Moscow club .",
+    "gold": [
+     "Alania",
+     "Dynamo Moscow"
+    ],
+    "predicted": [
+     "Alania",
+     "Dynamo Moscow",
+     "Moscow"
+    ],
+    "raw_before_dedup": [
+     "Alania",
+     "Dynamo Moscow",
+     "Moscow"
+    ],
+    "gold_count": 2,
+    "predicted_count": 3,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 288,
+    "label": "PER",
+    "sentence": "O'Brien , a winner two weeks ago in New Haven for his first pro title , served for the match at 5-4 in the third set before Washington came charging back .",
+    "gold": [
+     "O'Brien",
+     "Washington"
+    ],
+    "predicted": [
+     "O'Brien"
+    ],
+    "raw_before_dedup": [
+     "O'Brien"
+    ],
+    "gold_count": 2,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 291,
+    "label": "PER",
+    "sentence": "The hard-serving O'Brien , a former U.S. collegiate national champion , fired up 17 aces to ultimately subdue the never-say-die Washington .",
+    "gold": [
+     "O'Brien",
+     "Washington"
+    ],
+    "predicted": [
+     "O'Brien"
+    ],
+    "raw_before_dedup": [
+     "O'Brien"
+    ],
+    "gold_count": 2,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 393,
+    "label": "LOC",
+    "sentence": "Leading results at the Berlin",
+    "gold": [],
+    "predicted": [
+     "Berlin"
+    ],
+    "raw_before_dedup": [
+     "Berlin"
+    ],
+    "gold_count": 0,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "ground-truth issue",
+    "ground_truth_reason": "sentence split in the middle of \"Berlin Grand Prix\"; gold MISC Berlin, model can only see \"Berlin\"",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 573,
+    "label": "ORG",
+    "sentence": "SOCCER - BARATELLI TO COACH NICE .",
+    "gold": [
+     "NICE"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [
+     "BARATELLI"
+    ],
+    "gold_count": 1,
+    "predicted_count": 1,
+    "auto_category": "index inaccuracy",
+    "category": "index inaccuracy",
+    "ground_truth_reason": "",
+    "count_direction": ""
+   },
+   {
+    "sentence_id": 576,
+    "label": "ORG",
+    "sentence": "Baratelli , who played for Nice and Paris St Germain , takes over from Albert Emon who was fired on Thursday after Nice 's home defeat to Guingamp 2-1 in the league .",
+    "gold": [
+     "Guingamp",
+     "Nice",
+     "Nice",
+     "Paris St Germain"
+    ],
+    "predicted": [
+     "Nice",
+     "Nice",
+     "Paris St Germain"
+    ],
+    "raw_before_dedup": [
+     "Nice",
+     "Nice",
+     "Paris St Germain"
+    ],
+    "gold_count": 4,
+    "predicted_count": 3,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 649,
+    "label": "ORG",
+    "sentence": "ROMANIA COMELF H1 PROFIT RISE BELOW TARGET .",
+    "gold": [
+     "COMELF"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 696,
+    "label": "LOC",
+    "sentence": "NYMEX refined product prices lingered at session lows amid slim volume before the close while crude experienced lackluster buying ahead of the U.S. Labor Day weekend , traders said .",
+    "gold": [
+     "U.S."
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 706,
+    "label": "MISC",
+    "sentence": "NYMEX will be closed Monday due to Labor Day .",
+    "gold": [
+     "Labor Day"
+    ],
+    "predicted": [
+     "Labor Day",
+     "Labor Day"
+    ],
+    "raw_before_dedup": [
+     "Labor Day",
+     "Labor Day"
+    ],
+    "gold_count": 1,
+    "predicted_count": 2,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 723,
+    "label": "MISC",
+    "sentence": "Earlier in the day , Fed chairman Alan Greenspan said at the annual Jackson Hole symposium that the goal of price stability is within reach for major nations .",
+    "gold": [
+     "Jackson Hole symposium"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [
+     "Fed"
+    ],
+    "gold_count": 1,
+    "predicted_count": 1,
+    "auto_category": "index inaccuracy",
+    "category": "index inaccuracy",
+    "ground_truth_reason": "",
+    "count_direction": ""
+   },
+   {
+    "sentence_id": 734,
+    "label": "MISC",
+    "sentence": "The acquisition will beef up Markham , Ontario-based Magna 's North American car and truck seating business , allowing it to better compete with Johnson Controls Inc and Lear Corp .",
+    "gold": [
+     "North American",
+     "Ontario-based"
+    ],
+    "predicted": [
+     "Ontario-based"
+    ],
+    "raw_before_dedup": [
+     "Ontario-based"
+    ],
+    "gold_count": 2,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 769,
+    "label": "LOC",
+    "sentence": "FRANCE - Bond and PIBOR futures ended the day higher despite much stronger than expected U.S. data .",
+    "gold": [
+     "FRANCE",
+     "U.S."
+    ],
+    "predicted": [
+     "FRANCE"
+    ],
+    "raw_before_dedup": [
+     "FRANCE"
+    ],
+    "gold_count": 2,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 812,
+    "label": "ORG",
+    "sentence": "East Dries miners fail to report for work .",
+    "gold": [
+     "East Dries"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 947,
+    "label": "ORG",
+    "sentence": "Cofinec 's Global Depositary Receipts ( GDRs ) opened at 5,200 forints on the BSE , down 600 from Thursday 's close , following the release of its first half results this morning .",
+    "gold": [
+     "Cofinec"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 1016,
+    "label": "LOC",
+    "sentence": "Green flags and banners praise the \" great revolution \" and promise defiance against United Nations sanctions imposed for Libya 's refusal to hand over for trial two suspects wanted in connection with the 1988 bombing of a Pan Am flight over Lockerbie , Scotland .",
+    "gold": [
+     "Libya",
+     "Lockerbie",
+     "Scotland"
+    ],
+    "predicted": [
+     "Libya",
+     "Scotland",
+     "Scotland"
+    ],
+    "raw_before_dedup": [
+     "Libya",
+     "Scotland",
+     "Scotland"
+    ],
+    "gold_count": 3,
+    "predicted_count": 3,
+    "auto_category": "index inaccuracy",
+    "category": "index inaccuracy",
+    "ground_truth_reason": "",
+    "count_direction": ""
+   },
+   {
+    "sentence_id": 1072,
+    "label": "PER",
+    "sentence": "\" It appears that August is showing an economy again reversing course and is not moving onto a significantly slower track at this point , \" said economist Lynn Reaser of Barnett Banks Inc. in Jacksonville , Fla .",
+    "gold": [
+     "Lynn Reaser"
+    ],
+    "predicted": [
+     "August"
+    ],
+    "raw_before_dedup": [
+     "August"
+    ],
+    "gold_count": 1,
+    "predicted_count": 1,
+    "auto_category": "index inaccuracy",
+    "category": "index inaccuracy",
+    "ground_truth_reason": "",
+    "count_direction": ""
+   },
+   {
+    "sentence_id": 1196,
+    "label": "MISC",
+    "sentence": "A 20-ton piece of the Titanic 's steel hull , which had been attached by cables to a recovery ship off the coast of Newfoundland , Canada , fell back to the bottom of the sea , said Erin Purcell of Boston-based Reagan Communications that represents two of the ships used in the expedition .",
+    "gold": [
+     "Boston-based",
+     "Titanic"
+    ],
+    "predicted": [
+     "Boston-based"
+    ],
+    "raw_before_dedup": [
+     "Boston-based"
+    ],
+    "gold_count": 2,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 1224,
+    "label": "MISC",
+    "sentence": "About 100 people from the CFDT and the Communist-led CGT unions marched outside Air France headquarters at Charles de Gaulle airport north of Paris against the use of civilian jets and staff in deporting illegal immigrants .",
+    "gold": [
+     "Communist-led"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 1345,
+    "label": "MISC",
+    "sentence": "Palestinian President Arafat , attacking Israel 's decision to expand Jewish settlements and its policy on Jerusalem , went before the Palestinian legislature on Wednesday to urge the two million Arabs in the West Bank and Gaza to go to the holy city .",
+    "gold": [
+     "Arabs",
+     "Jewish",
+     "Palestinian",
+     "Palestinian"
+    ],
+    "predicted": [
+     "Arabs",
+     "Jewish",
+     "Jewish",
+     "Palestinian"
+    ],
+    "raw_before_dedup": [
+     "Arabs",
+     "Jewish",
+     "Jewish",
+     "Palestinian"
+    ],
+    "gold_count": 4,
+    "predicted_count": 4,
+    "auto_category": "index inaccuracy",
+    "category": "index inaccuracy",
+    "ground_truth_reason": "",
+    "count_direction": ""
+   },
+   {
+    "sentence_id": 1354,
+    "label": "LOC",
+    "sentence": "A tourist from Jordan was also told by Israeli soldiers at the al-Ram checkpoint that he could not enter Jerusalem .",
+    "gold": [
+     "Jerusalem",
+     "Jordan",
+     "al-Ram"
+    ],
+    "predicted": [
+     "Jerusalem",
+     "Jordan"
+    ],
+    "raw_before_dedup": [
+     "Jerusalem",
+     "Jordan"
+    ],
+    "gold_count": 3,
+    "predicted_count": 2,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 1366,
+    "label": "ORG",
+    "sentence": "ISSUER : Bay Co Building Authority ST : MI",
+    "gold": [
+     "Bay Co Building Authority"
+    ],
+    "predicted": [
+     "Bay Co Building Authority ST"
+    ],
+    "raw_before_dedup": [
+     "Bay Co Building Authority ST"
+    ],
+    "gold_count": 1,
+    "predicted_count": 1,
+    "auto_category": "index inaccuracy",
+    "category": "index inaccuracy",
+    "ground_truth_reason": "",
+    "count_direction": ""
+   },
+   {
+    "sentence_id": 1376,
+    "label": "ORG",
+    "sentence": "L.O. : Bodman , Longely & Dahling , Detroit",
+    "gold": [
+     "Bodman , Longely & Dahling"
+    ],
+    "predicted": [
+     "Bodman"
+    ],
+    "raw_before_dedup": [
+     "Bodman"
+    ],
+    "gold_count": 1,
+    "predicted_count": 1,
+    "auto_category": "index inaccuracy",
+    "category": "index inaccuracy",
+    "ground_truth_reason": "",
+    "count_direction": ""
+   },
+   {
+    "sentence_id": 1424,
+    "label": "ORG",
+    "sentence": "NY Dow close London opening LME close",
+    "gold": [
+     "LME"
+    ],
+    "predicted": [
+     "LME",
+     "NY Dow"
+    ],
+    "raw_before_dedup": [
+     "LME",
+     "NY Dow"
+    ],
+    "gold_count": 1,
+    "predicted_count": 2,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 1428,
+    "label": "MISC",
+    "sentence": "FTSE close $ 21.25 $ 1000.0",
+    "gold": [
+     "FTSE"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [
+     "FTSE"
+    ],
+    "gold_count": 1,
+    "predicted_count": 1,
+    "auto_category": "removed by de-dup",
+    "category": "removed by de-dup",
+    "ground_truth_reason": "",
+    "count_direction": ""
+   },
+   {
+    "sentence_id": 1493,
+    "label": "PER",
+    "sentence": "But one must not forget that the OSCE only has limited powers there , \" said Cotti , who is also the Swiss foreign minister . \"",
+    "gold": [],
+    "predicted": [
+     "Cotti"
+    ],
+    "raw_before_dedup": [
+     "Cotti"
+    ],
+    "gold_count": 0,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "ground-truth issue",
+    "ground_truth_reason": "gold misses PER Cotti (a person, the Swiss foreign minister); the prediction is right",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 1586,
+    "label": "LOC",
+    "sentence": "MEDIA INDONESIA",
+    "gold": [],
+    "predicted": [
+     "INDONESIA"
+    ],
+    "raw_before_dedup": [
+     "INDONESIA"
+    ],
+    "gold_count": 0,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 1646,
+    "label": "ORG",
+    "sentence": "Canada had recently donated $ 30 million to the centre , called the Burj al-Laqlaq Society .",
+    "gold": [],
+    "predicted": [
+     "Burj al-Laqlaq Society"
+    ],
+    "raw_before_dedup": [
+     "Burj al-Laqlaq Society"
+    ],
+    "gold_count": 0,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "ground-truth issue",
+    "ground_truth_reason": "\"Burj al-Laqlaq Society\" is gold LOC; it is an organisation, the model says ORG",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 1652,
+    "label": "ORG",
+    "sentence": "Real looked to be in deep trouble shortly after the break when Luis Milla was sent off for committing two bookable offences in as many minutes .",
+    "gold": [
+     "Real"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 1728,
+    "label": "ORG",
+    "sentence": "BIRMINGHAM , England 1996-08-31",
+    "gold": [
+     "BIRMINGHAM"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "ground-truth issue",
+    "ground_truth_reason": "dateline \"BIRMINGHAM , England\" has BIRMINGHAM as gold ORG; datelines are LOC everywhere else",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 1783,
+    "label": "PER",
+    "sentence": "France ( Cyril Bos , Philippe Ermenault , Jean-Michel Monin , Francis Moreau ) 4:05.104 beat Germany ( Guido Fulst , Danilo Hondo , Thorsten Rund , Heiko Szonn ) 4:05.463",
+    "gold": [
+     "Cyril Bos",
+     "Danilo Hondo",
+     "Francis Moreau",
+     "Guido Fulst",
+     "Heiko Szonn",
+     "Jean-Michel Monin",
+     "Philippe Ermenault",
+     "Thorsten Rund"
+    ],
+    "predicted": [
+     "Cyril Bos",
+     "Francis Moreau",
+     "Heiko Szonn",
+     "Jean-Michel Monin",
+     "Philippe Ermenault"
+    ],
+    "raw_before_dedup": [
+     "Cyril Bos",
+     "Francis Moreau",
+     "Heiko Szonn",
+     "Jean-Michel Monin",
+     "Philippe Ermenault"
+    ],
+    "gold_count": 8,
+    "predicted_count": 5,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 2142,
+    "label": "LOC",
+    "sentence": "MOTOR RACING - LEADING QUALIFIERS FOR VANCOUVER INDYCAR RACE .",
+    "gold": [
+     "VANCOUVER"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 2155,
+    "label": "PER",
+    "sentence": "7. Al Unser Jr ( U.S. ) , Penske Mercedes-Benz , 54.683",
+    "gold": [
+     "Al Unser"
+    ],
+    "predicted": [
+     "Al Unser Jr"
+    ],
+    "raw_before_dedup": [
+     "Al Unser Jr"
+    ],
+    "gold_count": 1,
+    "predicted_count": 1,
+    "auto_category": "index inaccuracy",
+    "category": "index inaccuracy",
+    "ground_truth_reason": "",
+    "count_direction": ""
+   },
+   {
+    "sentence_id": 2161,
+    "label": "ORG",
+    "sentence": "Canada beat Panama 3-1 ( halftime 2-0 ) in their CONCACAF semifinal phase qualifying match for the 1998 World Cup on Friday .",
+    "gold": [
+     "CONCACAF"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 2248,
+    "label": "ORG",
+    "sentence": "Zeleznik ( B ) 4 1 0 3 4 7 3",
+    "gold": [
+     "Zeleznik ( B )"
+    ],
+    "predicted": [
+     "B"
+    ],
+    "raw_before_dedup": [
+     "B"
+    ],
+    "gold_count": 1,
+    "predicted_count": 1,
+    "auto_category": "index inaccuracy",
+    "category": "index inaccuracy",
+    "ground_truth_reason": "",
+    "count_direction": ""
+   },
+   {
+    "sentence_id": 2258,
+    "label": "MISC",
+    "sentence": "BASKETBALL - TROFEJ BEOGRAD TOURNAMENT RESULTS .",
+    "gold": [
+     "TROFEJ BEOGRAD TOURNAMENT"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [
+     "TROFEJ BEOGRAD"
+    ],
+    "gold_count": 1,
+    "predicted_count": 1,
+    "auto_category": "index inaccuracy",
+    "category": "index inaccuracy",
+    "ground_truth_reason": "",
+    "count_direction": ""
+   },
+   {
+    "sentence_id": 2340,
+    "label": "MISC",
+    "sentence": "He is striving for his fourth career PGA Tour victory and first since the 1993 BellSouth Classic .",
+    "gold": [
+     "1993 BellSouth Classic",
+     "PGA Tour"
+    ],
+    "predicted": [
+     "BellSouth Classic",
+     "PGA Tour"
+    ],
+    "raw_before_dedup": [
+     "BellSouth Classic",
+     "PGA Tour"
+    ],
+    "gold_count": 2,
+    "predicted_count": 2,
+    "auto_category": "index inaccuracy",
+    "category": "index inaccuracy",
+    "ground_truth_reason": "",
+    "count_direction": ""
+   },
+   {
+    "sentence_id": 2372,
+    "label": "LOC",
+    "sentence": "The United States edged Austria in Salzburg 3-2 in the opening round in April , and then blanked Japan 5-0 in Nagoya last month in the semifinals .",
+    "gold": [
+     "Austria",
+     "Japan",
+     "Nagoya",
+     "Salzburg",
+     "United States"
+    ],
+    "predicted": [
+     "Austria",
+     "Japan",
+     "Nagoya",
+     "United States"
+    ],
+    "raw_before_dedup": [
+     "Austria",
+     "Japan",
+     "Nagoya",
+     "United States"
+    ],
+    "gold_count": 5,
+    "predicted_count": 4,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 2662,
+    "label": "MISC",
+    "sentence": "HORSE RACING - TATTERSALLS BREEDERS STAKES RESULT .",
+    "gold": [
+     "TATTERSALLS BREEDERS"
+    ],
+    "predicted": [
+     "TATTERSALLS BREEDERS STAKES"
+    ],
+    "raw_before_dedup": [
+     "TATTERSALLS BREEDERS STAKES"
+    ],
+    "gold_count": 1,
+    "predicted_count": 1,
+    "auto_category": "index inaccuracy",
+    "category": "ground-truth issue",
+    "ground_truth_reason": "headline \"TATTERSALLS BREEDERS STAKES\" has gold \"TATTERSALLS BREEDERS\" without STAKES",
+    "count_direction": ""
+   },
+   {
+    "sentence_id": 2665,
+    "label": "MISC",
+    "sentence": "Stakes , a race for two-year-olds run over six furlongs ( 1,200",
+    "gold": [
+     "Stakes"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "ground-truth issue",
+    "ground_truth_reason": "sentence starts with \"Stakes\", the end of a name split over two lines; gold MISC Stakes",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 2746,
+    "label": "ORG",
+    "sentence": "1994 - The Stars and Stripes flag was lowered for the last time over U.S. army headquarters in Berlin , formally ending the American presence in the once-divided city after nearly half a century .",
+    "gold": [],
+    "predicted": [
+     "Stars and Stripes"
+    ],
+    "raw_before_dedup": [
+     "Stars and Stripes"
+    ],
+    "gold_count": 0,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 2823,
+    "label": "MISC",
+    "sentence": "Viljoen has hailed clauses in South Africa 's new constitution as making possible a form of self-rule for the Afrikaners , descendants of the country 's Dutch , German and French settlers .",
+    "gold": [
+     "Afrikaners",
+     "Dutch",
+     "French",
+     "German"
+    ],
+    "predicted": [
+     "Afrikaners",
+     "Dutch",
+     "French"
+    ],
+    "raw_before_dedup": [
+     "Afrikaners",
+     "Dutch",
+     "French"
+    ],
+    "gold_count": 4,
+    "predicted_count": 3,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 3018,
+    "label": "MISC",
+    "sentence": "Last month , Wang , 45 , a veteran dissident of the 1979 Democracy Wall movement , was ordered to serve one year of \" re-education through labour \" , but released because of poor health .",
+    "gold": [],
+    "predicted": [
+     "Democracy Wall"
+    ],
+    "raw_before_dedup": [
+     "Democracy Wall"
+    ],
+    "gold_count": 0,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 3147,
+    "label": "MISC",
+    "sentence": "The 23,000 U.S. military people already in the Gulf consist of 15,000 sailors and Marines , 6,000 U.S. servicemen based primarily in Saudi Arabia and 2,000 U.S. troops in the area for military exercises .",
+    "gold": [
+     "Marines"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 3190,
+    "label": "MISC",
+    "sentence": "Nyerere was due to be presented with an \" Artisans for Peace \" prize by the Lay Volunteers ' International Organisation on Sunday .",
+    "gold": [
+     "Artisans for Peace"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [
+     "Artisans for Peace"
+    ],
+    "gold_count": 1,
+    "predicted_count": 1,
+    "auto_category": "removed by de-dup",
+    "category": "removed by de-dup",
+    "ground_truth_reason": "",
+    "count_direction": ""
+   },
+   {
+    "sentence_id": 3209,
+    "label": "ORG",
+    "sentence": "\" There is no trace so far , the enquiry is continuing , \" a Liege police official told Reuters .",
+    "gold": [
+     "Reuters"
+    ],
+    "predicted": [
+     "Reuters",
+     "Reuters"
+    ],
+    "raw_before_dedup": [
+     "Reuters",
+     "Reuters"
+    ],
+    "gold_count": 1,
+    "predicted_count": 2,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 3218,
+    "label": "MISC",
+    "sentence": "The film , starring Liam Neeson and Julia Roberts , recounts the life of Michael Collins , the Irish Republican Army 's Director of Intelligence who fought for Irish independence from 1919 to 1921 .",
+    "gold": [
+     "Irish"
+    ],
+    "predicted": [
+     "Irish",
+     "Irish"
+    ],
+    "raw_before_dedup": [
+     "Irish",
+     "Irish"
+    ],
+    "gold_count": 1,
+    "predicted_count": 2,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "over-count"
+   }
+  ]
+ },
+ "padellm_together_dev_full": {
+  "errors_total": 462,
+  "errors_total_by_auto_category": {
+   "removed by de-dup": 7,
+   "count mismatch": 369,
+   "index inaccuracy": 86
+  },
+  "sample_size": 50,
+  "seed": 42,
+  "sample_by_category": {
+   "count mismatch": 30,
+   "index inaccuracy": 9,
+   "ground-truth issue": 11
+  },
+  "sample_count_mismatch_direction": {
+   "over-count": 12,
+   "under-count": 18
+  },
+  "label_count_errors": {
+   "under_count": 198,
+   "over_count": 200,
+   "over_count_repeating_a_mention": 27
+  },
+  "sample": [
+   {
+    "sentence_id": 14,
+    "label": "LOC",
+    "sentence": "They were held up by a gritty 84 from Paul Johnson but ex-England fast bowler Martin McCague took four for 55 .",
+    "gold": [],
+    "predicted": [
+     "England"
+    ],
+    "raw_before_dedup": [
+     "England"
+    ],
+    "gold_count": 0,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 119,
+    "label": "ORG",
+    "sentence": "If he loses Saturday , it could devalue his position as one of the world 's great boxers , \" Panamanian Boxing Association President Ramon Manzanares said .",
+    "gold": [
+     "Boxing Association"
+    ],
+    "predicted": [
+     "Panamanian Boxing Association"
+    ],
+    "raw_before_dedup": [
+     "Panamanian Boxing Association"
+    ],
+    "gold_count": 1,
+    "predicted_count": 1,
+    "auto_category": "index inaccuracy",
+    "category": "index inaccuracy",
+    "ground_truth_reason": "",
+    "count_direction": ""
+   },
+   {
+    "sentence_id": 260,
+    "label": "ORG",
+    "sentence": "SAN FRANCISCO AT NEW YORK",
+    "gold": [
+     "SAN FRANCISCO"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "ground-truth issue",
+    "ground_truth_reason": "\"SAN FRANCISCO AT NEW YORK\": both are baseball teams, gold has ORG for one and LOC for the other",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 287,
+    "label": "LOC",
+    "sentence": "Washington , who climbed back from a 1-5 deficit , two sets down in the third set against Todd Martin in the Wimbledon semifinals , looked poised for another sensational comeback .",
+    "gold": [],
+    "predicted": [
+     "Washington"
+    ],
+    "raw_before_dedup": [
+     "Washington"
+    ],
+    "gold_count": 0,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 287,
+    "label": "PER",
+    "sentence": "Washington , who climbed back from a 1-5 deficit , two sets down in the third set against Todd Martin in the Wimbledon semifinals , looked poised for another sensational comeback .",
+    "gold": [
+     "Todd Martin",
+     "Washington"
+    ],
+    "predicted": [
+     "Todd Martin"
+    ],
+    "raw_before_dedup": [
+     "Todd Martin"
+    ],
+    "gold_count": 2,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 564,
+    "label": "ORG",
+    "sentence": "Roberto Bisconti will be sidelined for six Euro ties after pushing the referee in the back as he protested about a Karlsruhe goal , while Didier Ernst was banned for four matches for a verbal attack soon after Bisconti was also dismissed .",
+    "gold": [
+     "Karlsruhe"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 569,
+    "label": "LOC",
+    "sentence": "Olympic champion Kenny Harrison and world record holder Jonathan Edwards will both take part in a triple jump competition at the Solidarity Meeting for Sarajevo on September 9 .",
+    "gold": [],
+    "predicted": [
+     "Sarajevo"
+    ],
+    "raw_before_dedup": [
+     "Sarajevo"
+    ],
+    "gold_count": 0,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 571,
+    "label": "LOC",
+    "sentence": "Atlanta Games silver medal winner Edwards has called on other leading athletes to take part in the Sarajevo meeting -- a goodwill gesture towards Bosnia as it recovers from the war in the Balkans -- two days after the grand prix final in Milan .",
+    "gold": [
+     "Balkans",
+     "Bosnia",
+     "Milan",
+     "Sarajevo"
+    ],
+    "predicted": [
+     "Atlanta Games",
+     "Balkans",
+     "Bosnia",
+     "Milan"
+    ],
+    "raw_before_dedup": [
+     "Atlanta Games",
+     "Balkans",
+     "Bosnia",
+     "Milan"
+    ],
+    "gold_count": 4,
+    "predicted_count": 4,
+    "auto_category": "index inaccuracy",
+    "category": "index inaccuracy",
+    "ground_truth_reason": "",
+    "count_direction": ""
+   },
+   {
+    "sentence_id": 649,
+    "label": "ORG",
+    "sentence": "ROMANIA COMELF H1 PROFIT RISE BELOW TARGET .",
+    "gold": [
+     "COMELF"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 694,
+    "label": "ORG",
+    "sentence": "NYMEX heating oil near session lows in pre-close .",
+    "gold": [],
+    "predicted": [
+     "NYMEX"
+    ],
+    "raw_before_dedup": [
+     "NYMEX"
+    ],
+    "gold_count": 0,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "ground-truth issue",
+    "ground_truth_reason": "gold has no entities; NYMEX is an exchange (ORG), like LIFFE in other sentences",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 765,
+    "label": "ORG",
+    "sentence": "The September Bund future on the London International Financial Futures and Options Exchange ( LIFFE ) was trading at 97.18 , down 0.20 from Thursday 's settlement price .",
+    "gold": [
+     "LIFFE",
+     "London International Financial Futures and Options Exchange"
+    ],
+    "predicted": [
+     "LIFFE"
+    ],
+    "raw_before_dedup": [
+     "Bund",
+     "LIFFE"
+    ],
+    "gold_count": 2,
+    "predicted_count": 2,
+    "auto_category": "index inaccuracy",
+    "category": "index inaccuracy",
+    "ground_truth_reason": "",
+    "count_direction": ""
+   },
+   {
+    "sentence_id": 771,
+    "label": "MISC",
+    "sentence": "ITALY - Bond futures held to easier levels in late afternoon after the sharp drop in Treasuries , but a resilient lira helped limit BTP losses .",
+    "gold": [],
+    "predicted": [
+     "Bond"
+    ],
+    "raw_before_dedup": [
+     "Bond"
+    ],
+    "gold_count": 0,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 777,
+    "label": "MISC",
+    "sentence": "Japanese Goverment Bonds futures which closed before the output data , lost much of day 's gains as Tokyo stock prices recovered from the day 's low.In after hours trading the September future on LIFFE was trading at 122.53 , up 0.26 from Thursday 's settlement price on the Tokyo Stock Exchange .",
+    "gold": [
+     "Japanese Goverment Bonds"
+    ],
+    "predicted": [
+     "Japanese"
+    ],
+    "raw_before_dedup": [
+     "Japanese"
+    ],
+    "gold_count": 1,
+    "predicted_count": 1,
+    "auto_category": "index inaccuracy",
+    "category": "index inaccuracy",
+    "ground_truth_reason": "",
+    "count_direction": ""
+   },
+   {
+    "sentence_id": 997,
+    "label": "ORG",
+    "sentence": "Mishi Saran",
+    "gold": [],
+    "predicted": [
+     "Mishi Saran"
+    ],
+    "raw_before_dedup": [
+     "Mishi Saran"
+    ],
+    "gold_count": 0,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 1148,
+    "label": "ORG",
+    "sentence": "\" It focuses more attention on Mercantile , Commerce and Roosevelt , \" said James Weber , analyst at A.G. Edwards & Sons .",
+    "gold": [
+     "A.G. Edwards & Sons",
+     "Commerce",
+     "Mercantile",
+     "Roosevelt"
+    ],
+    "predicted": [
+     "A.G. Edwards & Sons",
+     "Mercantile"
+    ],
+    "raw_before_dedup": [
+     "A.G. Edwards & Sons",
+     "Mercantile"
+    ],
+    "gold_count": 4,
+    "predicted_count": 2,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 1149,
+    "label": "MISC",
+    "sentence": "Roosevelt Financial Group Inc is a $ 9.33 billion asset-St .",
+    "gold": [
+     "asset-St ."
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "ground-truth issue",
+    "ground_truth_reason": "\"St. Louis-based\" split over two sentences; gold MISC \"asset-St .\"",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 1150,
+    "label": "MISC",
+    "sentence": "Louis based thrift .",
+    "gold": [
+     "Louis"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "ground-truth issue",
+    "ground_truth_reason": "second half of the same split; gold MISC \"Louis\"",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 1152,
+    "label": "ORG",
+    "sentence": "Mercantile and Commerce did not return phone calls seeking comment .",
+    "gold": [
+     "Commerce",
+     "Mercantile"
+    ],
+    "predicted": [
+     "Mercantile and Commerce"
+    ],
+    "raw_before_dedup": [
+     "Mercantile and Commerce"
+    ],
+    "gold_count": 2,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 1179,
+    "label": "MISC",
+    "sentence": "The number of working rigs in European / Mediterranean remained unchanged this week , with 105 rigs under contract out of a total fleet of 105 , a utilization rate of 100 percent .",
+    "gold": [
+     "European",
+     "Mediterranean"
+    ],
+    "predicted": [
+     "European / Mediterranean",
+     "Mediterranean"
+    ],
+    "raw_before_dedup": [
+     "European / Mediterranean",
+     "Mediterranean"
+    ],
+    "gold_count": 2,
+    "predicted_count": 2,
+    "auto_category": "index inaccuracy",
+    "category": "index inaccuracy",
+    "ground_truth_reason": "",
+    "count_direction": ""
+   },
+   {
+    "sentence_id": 1213,
+    "label": "MISC",
+    "sentence": "The ministry said Levy and Kinkel would discuss the Middle East process and German-Israeli relations at their meeting on September 9 .",
+    "gold": [
+     "German-Israeli"
+    ],
+    "predicted": [
+     "German-Israeli",
+     "German-Israeli"
+    ],
+    "raw_before_dedup": [
+     "German-Israeli",
+     "German-Israeli"
+    ],
+    "gold_count": 1,
+    "predicted_count": 2,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 1366,
+    "label": "LOC",
+    "sentence": "ISSUER : Bay Co Building Authority ST : MI",
+    "gold": [
+     "MI"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 1375,
+    "label": "LOC",
+    "sentence": "PAYING AGENT : Michigan National Bank , Detroit",
+    "gold": [
+     "Detroit"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 1586,
+    "label": "ORG",
+    "sentence": "MEDIA INDONESIA",
+    "gold": [
+     "MEDIA INDONESIA"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 1590,
+    "label": "ORG",
+    "sentence": "REPUBLIKA",
+    "gold": [
+     "REPUBLIKA"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 1639,
+    "label": "ORG",
+    "sentence": "Responding to a letter from the the Palestinian U.N. observer mission , Security Council President Tono Eitel of Germany said that members asked him to convey their views to Israel 's charge d'affaires , David Peleg .",
+    "gold": [
+     "Security Council",
+     "U.N."
+    ],
+    "predicted": [
+     "Palestinian U.N.",
+     "Security Council"
+    ],
+    "raw_before_dedup": [
+     "Palestinian U.N.",
+     "Security Council"
+    ],
+    "gold_count": 2,
+    "predicted_count": 2,
+    "auto_category": "index inaccuracy",
+    "category": "index inaccuracy",
+    "ground_truth_reason": "",
+    "count_direction": ""
+   },
+   {
+    "sentence_id": 1690,
+    "label": "LOC",
+    "sentence": "SOCCER - SLOVAKIA BEAT FAROES IN WORLD CUP QUALIFIER .",
+    "gold": [
+     "FAROES",
+     "SLOVAKIA"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [
+     "SLOVAKIA"
+    ],
+    "gold_count": 2,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 1828,
+    "label": "LOC",
+    "sentence": "Rodriguez 's 18th homer , off Chad Ogea ( 7-5 ) in the first , gave Texas a 2-0 lead .",
+    "gold": [
+     "Texas"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "ground-truth issue",
+    "ground_truth_reason": "\"gave Texas a 2-0 lead\": Texas is the baseball team, gold LOC",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 1834,
+    "label": "LOC",
+    "sentence": "\" It 's not something I 'm going to try to explain , \" said Texas manager Johnny Oates about his team winning seven of the 10 meetings from Cleveland this season .",
+    "gold": [
+     "Texas"
+    ],
+    "predicted": [
+     "Cleveland",
+     "Texas"
+    ],
+    "raw_before_dedup": [
+     "Cleveland",
+     "Texas"
+    ],
+    "gold_count": 1,
+    "predicted_count": 2,
+    "auto_category": "count mismatch",
+    "category": "ground-truth issue",
+    "ground_truth_reason": "\"Texas manager ... from Cleveland\": gold Texas LOC but Cleveland ORG in the same sentence",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 1923,
+    "label": "ORG",
+    "sentence": "Currie 45 Heriot 's F.P. 5",
+    "gold": [
+     "Currie",
+     "Heriot 's F.P."
+    ],
+    "predicted": [],
+    "raw_before_dedup": [
+     "Currie",
+     "Heriot"
+    ],
+    "gold_count": 2,
+    "predicted_count": 2,
+    "auto_category": "index inaccuracy",
+    "category": "index inaccuracy",
+    "ground_truth_reason": "",
+    "count_direction": ""
+   },
+   {
+    "sentence_id": 2161,
+    "label": "ORG",
+    "sentence": "Canada beat Panama 3-1 ( halftime 2-0 ) in their CONCACAF semifinal phase qualifying match for the 1998 World Cup on Friday .",
+    "gold": [
+     "CONCACAF"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 2340,
+    "label": "MISC",
+    "sentence": "He is striving for his fourth career PGA Tour victory and first since the 1993 BellSouth Classic .",
+    "gold": [
+     "1993 BellSouth Classic",
+     "PGA Tour"
+    ],
+    "predicted": [
+     "BellSouth Classic",
+     "PGA Tour"
+    ],
+    "raw_before_dedup": [
+     "BellSouth Classic",
+     "PGA Tour"
+    ],
+    "gold_count": 2,
+    "predicted_count": 2,
+    "auto_category": "index inaccuracy",
+    "category": "index inaccuracy",
+    "ground_truth_reason": "",
+    "count_direction": ""
+   },
+   {
+    "sentence_id": 2389,
+    "label": "MISC",
+    "sentence": "Draw for the women 's 1997 Fed Cup team tennis championships , as conducted at the U.S. Open on Saturday :",
+    "gold": [
+     "1997 Fed Cup",
+     "U.S. Open"
+    ],
+    "predicted": [
+     "Fed Cup",
+     "U.S. Open"
+    ],
+    "raw_before_dedup": [
+     "Fed Cup",
+     "U.S. Open"
+    ],
+    "gold_count": 2,
+    "predicted_count": 2,
+    "auto_category": "index inaccuracy",
+    "category": "index inaccuracy",
+    "ground_truth_reason": "",
+    "count_direction": ""
+   },
+   {
+    "sentence_id": 2517,
+    "label": "LOC",
+    "sentence": "Mike Oquist allowed one Montreal hit in the ninth .",
+    "gold": [
+     "Montreal"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "ground-truth issue",
+    "ground_truth_reason": "\"one Montreal hit\": Montreal is the team, gold LOC; model says ORG",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 2517,
+    "label": "ORG",
+    "sentence": "Mike Oquist allowed one Montreal hit in the ninth .",
+    "gold": [],
+    "predicted": [
+     "Montreal"
+    ],
+    "raw_before_dedup": [
+     "Montreal"
+    ],
+    "gold_count": 0,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "ground-truth issue",
+    "ground_truth_reason": "same sentence, the other half of the Montreal label swap",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 2560,
+    "label": "ORG",
+    "sentence": "Britain 's Naseem Hamed retained his WBO featherweight title on Saturday when Mexico 's Manuel Medina was retired by his corner at the end of the 11th round .",
+    "gold": [
+     "WBO"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 2665,
+    "label": "MISC",
+    "sentence": "Stakes , a race for two-year-olds run over six furlongs ( 1,200",
+    "gold": [
+     "Stakes"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 2706,
+    "label": "PER",
+    "sentence": "Thatcher , dubbed the \" Iron Lady \" for her driven , forceful personality , was never known to have an interest in the occult and in fact has a university degree in chemistry .",
+    "gold": [
+     "Iron Lady",
+     "Thatcher"
+    ],
+    "predicted": [
+     "Thatcher"
+    ],
+    "raw_before_dedup": [
+     "Thatcher"
+    ],
+    "gold_count": 2,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 2741,
+    "label": "MISC",
+    "sentence": "1990 - The United States won Saudi and Kuwaiti pledges to help pay for forces in the Gulf .",
+    "gold": [
+     "Kuwaiti",
+     "Saudi"
+    ],
+    "predicted": [
+     "Saudi"
+    ],
+    "raw_before_dedup": [
+     "Gulf",
+     "Kuwaiti",
+     "Saudi"
+    ],
+    "gold_count": 2,
+    "predicted_count": 3,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 2758,
+    "label": "MISC",
+    "sentence": "British Labour Party leader Tony Blair won a narrow victory on Saturday when the party 's Scottish executive voted 21-18 in favour of his plans for a referendum on a separate parliament for Scotland .",
+    "gold": [
+     "Scottish"
+    ],
+    "predicted": [
+     "British",
+     "Scottish"
+    ],
+    "raw_before_dedup": [
+     "British",
+     "Scottish"
+    ],
+    "gold_count": 1,
+    "predicted_count": 2,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 2763,
+    "label": "MISC",
+    "sentence": "Conservatives have only 10 of the 72 Scottish seats in parliament and consistently run third in opinion polls in Scotland behind Labour and the independence-seeking Scottish National Party .",
+    "gold": [
+     "Scottish"
+    ],
+    "predicted": [
+     "Conservatives",
+     "Scottish",
+     "Scottish"
+    ],
+    "raw_before_dedup": [
+     "Conservatives",
+     "Scottish",
+     "Scottish"
+    ],
+    "gold_count": 1,
+    "predicted_count": 3,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 2828,
+    "label": "ORG",
+    "sentence": "The Rally for the Return of Refugees and Democracy in Rwanda ( RDR ) urged the U.N. High Commissioner for Refugees to avoid any \" policing approach \" and to calm refugees by explaining the aims of the operation .",
+    "gold": [
+     "RDR",
+     "Rally for the Return of Refugees and Democracy in Rwanda",
+     "U.N."
+    ],
+    "predicted": [
+     "Rally for the Return of Refugees and Democracy in Rwanda",
+     "U.N. High Commissioner for Refugees"
+    ],
+    "raw_before_dedup": [
+     "Rally for the Return of Refugees and Democracy in Rwanda",
+     "U.N. High Commissioner for Refugees"
+    ],
+    "gold_count": 3,
+    "predicted_count": 2,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 2878,
+    "label": "ORG",
+    "sentence": "A Polish consortium including the Bank Rozwoju Exportu SA ( BRE ) plans to rival France 's Hachette in bidding for Polish state-owned press distribution chain Ruch SA , Zycie Warszawy daily said on Saturday .",
+    "gold": [
+     "BRE",
+     "Bank Rozwoju Exportu SA",
+     "Hachette",
+     "Ruch SA",
+     "Zycie Warszawy"
+    ],
+    "predicted": [
+     "BRE",
+     "Bank Rozwoju Exportu SA",
+     "Hachette",
+     "Zycie Warszawy"
+    ],
+    "raw_before_dedup": [
+     "BRE",
+     "Bank Rozwoju Exportu SA",
+     "Hachette",
+     "Zycie Warszawy"
+    ],
+    "gold_count": 5,
+    "predicted_count": 4,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 2889,
+    "label": "ORG",
+    "sentence": "But after the change of tender conditions Swiss investors pulled out and SPC decided to bid jointly with UWP-Hachette .",
+    "gold": [
+     "SPC",
+     "UWP-Hachette"
+    ],
+    "predicted": [
+     "SPC",
+     "SPC",
+     "UWP-Hachette"
+    ],
+    "raw_before_dedup": [
+     "SPC",
+     "SPC",
+     "UWP-Hachette"
+    ],
+    "gold_count": 2,
+    "predicted_count": 3,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 2912,
+    "label": "LOC",
+    "sentence": "The U.S. ambassador to the United Nations , Madeleine Albright , arrived in Chile late Friday for talks on various Security Council issues with Chilean officials as part of a five-nation Latin American tour .",
+    "gold": [
+     "Chile",
+     "U.S."
+    ],
+    "predicted": [
+     "Chile",
+     "Chile",
+     "U.S."
+    ],
+    "raw_before_dedup": [
+     "Chile",
+     "Chile",
+     "U.S."
+    ],
+    "gold_count": 2,
+    "predicted_count": 3,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 2943,
+    "label": "LOC",
+    "sentence": "Philippine president Fidel Ramos expressed gratitude to Indonesian president Suharto and the Organisation of Islamic Conference ( OIC ) on Saturday for supporting talks that ended a conflict with local Moslem rebels .",
+    "gold": [
+     "Philippine"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "ground-truth issue",
+    "ground_truth_reason": "\"Philippine president\": nationality adjective is gold LOC; CoNLL uses MISC for these",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 3068,
+    "label": "MISC",
+    "sentence": "Fire destroys restaurant in Bahraini village .",
+    "gold": [],
+    "predicted": [
+     "Bahraini"
+    ],
+    "raw_before_dedup": [
+     "Bahraini"
+    ],
+    "gold_count": 0,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "ground-truth issue",
+    "ground_truth_reason": "\"Bahraini village\": nationality adjective gold LOC; model says MISC",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 3070,
+    "label": "MISC",
+    "sentence": "A fire has completely gutted a Turkish-operated restaurant in a Bahraini village , residents said .",
+    "gold": [],
+    "predicted": [
+     "Bahraini",
+     "Turkish-operated"
+    ],
+    "raw_before_dedup": [
+     "Bahraini",
+     "Turkish-operated"
+    ],
+    "gold_count": 0,
+    "predicted_count": 2,
+    "auto_category": "count mismatch",
+    "category": "ground-truth issue",
+    "ground_truth_reason": "\"Bahraini\" gold LOC again and \"Turkish-operated\" not annotated (like \"Ontario-based\", it should be MISC)",
+    "count_direction": "over-count"
+   },
+   {
+    "sentence_id": 3149,
+    "label": "MISC",
+    "sentence": "The Carl Vinson leads a battle group that includes seven other ships , and there are nine other U.S. ships in the Gulf for a total of 20 .",
+    "gold": [
+     "Carl Vinson"
+    ],
+    "predicted": [],
+    "raw_before_dedup": [],
+    "gold_count": 1,
+    "predicted_count": 0,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 3210,
+    "label": "LOC",
+    "sentence": "Late on Friday , Liege police said in a statement that on Thursday , Rachel Legeard , 18 , and Severine Potty , 19 , had gone shopping to the eastern town of Liege on Thursday , where Legeard 's wallet had been stolen .",
+    "gold": [
+     "Liege",
+     "Liege"
+    ],
+    "predicted": [
+     "Liege"
+    ],
+    "raw_before_dedup": [
+     "Liege"
+    ],
+    "gold_count": 2,
+    "predicted_count": 1,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "under-count"
+   },
+   {
+    "sentence_id": 3225,
+    "label": "LOC",
+    "sentence": "\" He developed techniques of guerilla warfare later copied by independence movements around the world , from Mao Tse-Tung in China to Yitzak Shamir in Israel , \" Jordan said .",
+    "gold": [
+     "China",
+     "Israel"
+    ],
+    "predicted": [
+     "China",
+     "Israel",
+     "Jordan"
+    ],
+    "raw_before_dedup": [
+     "China",
+     "Israel",
+     "Jordan"
+    ],
+    "gold_count": 2,
+    "predicted_count": 3,
+    "auto_category": "count mismatch",
+    "category": "count mismatch",
+    "ground_truth_reason": "",
+    "count_direction": "over-count"
+   }
+  ]
+ }
+}

@@ -1,0 +1,515 @@
+{
+ "padellm_dev_full": {
+  "multi_label_mentions": 65,
+  "predictions_involved": 136,
+  "sentences_affected": 65,
+  "label_pairs": {
+   "LOC+ORG": 20,
+   "LOC+MISC": 15,
+   "MISC+ORG": 14,
+   "ORG+PER": 10,
+   "LOC+PER": 5,
+   "MISC+PER": 1
+  },
+  "outcomes": {
+   "de-dup kept a wrong label": 20,
+   "de-dup kept the correct label": 44,
+   "no predicted label is correct": 1
+  },
+  "without_dedup": {
+   "precision": 0.9282765737874097,
+   "recall": 0.908280040390441,
+   "f1": 0.9181694453895883,
+   "true_positives": 5397,
+   "false_positives": 417,
+   "false_negatives": 545
+  },
+  "with_dedup": {
+   "precision": 0.9354558107167711,
+   "recall": 0.9049141703130259,
+   "f1": 0.9199315654405475,
+   "true_positives": 5377,
+   "false_positives": 371,
+   "false_negatives": 565
+  },
+  "f1_gain_from_dedup": 0.001762120050959215,
+  "examples": [
+   {
+    "sentence_id": 6,
+    "sentence": "Essex , however , look certain to regain their top spot after Nasser Hussain and Peter Such gave them a firm grip on their match against Yorkshire at Headingley .",
+    "mention": "Essex",
+    "probability_per_label": {
+     "ORG": 0.999921849934955,
+     "LOC": 0.9999823575108099
+    },
+    "gold_labels": [
+     "ORG"
+    ],
+    "kept": "LOC"
+   },
+   {
+    "sentence_id": 15,
+    "sentence": "By stumps Kent had reached 108 for three .",
+    "mention": "Kent",
+    "probability_per_label": {
+     "ORG": 0.9999980330512148,
+     "PER": 0.9999994039539288
+    },
+    "gold_labels": [
+     "ORG"
+    ],
+    "kept": "PER"
+   },
+   {
+    "sentence_id": 38,
+    "sentence": "English county sides and another against British Universities ,",
+    "mention": "British Universities",
+    "probability_per_label": {
+     "ORG": 0.999059757552197,
+     "MISC": 0.9908710704458396
+    },
+    "gold_labels": [
+     "ORG"
+    ],
+    "kept": "ORG"
+   },
+   {
+    "sentence_id": 54,
+    "sentence": "May 27-29 v Gloucestershire or Sussex or Surrey ( three",
+    "mention": "Gloucestershire",
+    "probability_per_label": {
+     "ORG": 0.9998568623866539,
+     "LOC": 0.9981714159685116
+    },
+    "gold_labels": [
+     "ORG"
+    ],
+    "kept": "ORG"
+   },
+   {
+    "sentence_id": 56,
+    "sentence": "May 31 - June 2 v Derbyshire ( three days )",
+    "mention": "Derbyshire",
+    "probability_per_label": {
+     "ORG": 0.9999524395091193,
+     "LOC": 0.9999227239394882
+    },
+    "gold_labels": [
+     "ORG"
+    ],
+    "kept": "ORG"
+   },
+   {
+    "sentence_id": 60,
+    "sentence": "June 14-16 v Leicestershire ( three days )",
+    "mention": "Leicestershire",
+    "probability_per_label": {
+     "ORG": 0.9999711771684556,
+     "LOC": 0.9999080806093774
+    },
+    "gold_labels": [
+     "ORG"
+    ],
+    "kept": "ORG"
+   },
+   {
+    "sentence_id": 68,
+    "sentence": "July 16-18 v Glamorgan ( three days )",
+    "mention": "Glamorgan",
+    "probability_per_label": {
+     "ORG": 0.9998354653341965,
+     "LOC": 0.9997892649904391
+    },
+    "gold_labels": [
+     "ORG"
+    ],
+    "kept": "ORG"
+   },
+   {
+    "sentence_id": 292,
+    "sentence": "The fifth set stayed on serve until the sixth game , when Washington , after saving one break point with a forehand winner down the line , netted a backhand to give O'Brien a 4-2 lead .",
+    "mention": "Washington",
+    "probability_per_label": {
+     "PER": 0.9291882675925529,
+     "LOC": 0.9999992847448738
+    },
+    "gold_labels": [
+     "PER"
+    ],
+    "kept": "LOC"
+   },
+   {
+    "sentence_id": 295,
+    "sentence": "I think he got a little tight at a couple of moments , \" said Washington . \"",
+    "mention": "Washington",
+    "probability_per_label": {
+     "PER": 0.9999979734465185,
+     "LOC": 0.9999983906771934
+    },
+    "gold_labels": [
+     "PER"
+    ],
+    "kept": "LOC"
+   },
+   {
+    "sentence_id": 297,
+    "sentence": "Tarango , whose Wimbledon tantrum two years ago brought him a $ 28,000 fine and suspension from this year 's tournament at the All-England Club , argued calls and taunted fans in his lively two hour , 24 minute tango with Rios on the grandstand .",
+    "mention": "Wimbledon",
+    "probability_per_label": {
+     "ORG": 0.9994435553977311,
+     "MISC": 0.9979005380844306
+    },
+    "gold_labels": [
+     "MISC"
+    ],
+    "kept": "ORG"
+   }
+  ]
+ },
+ "padellm_together_dev_full": {
+  "multi_label_mentions": 64,
+  "predictions_involved": 132,
+  "sentences_affected": 60,
+  "label_pairs": {
+   "LOC+MISC": 18,
+   "MISC+ORG": 12,
+   "ORG+PER": 11,
+   "LOC+ORG": 11,
+   "LOC+PER": 7,
+   "MISC+PER": 5
+  },
+  "outcomes": {
+   "de-dup kept a wrong label": 15,
+   "de-dup kept the correct label": 42,
+   "no predicted label is correct": 7
+  },
+  "without_dedup": {
+   "precision": 0.9369946091644205,
+   "recall": 0.9360484685291148,
+   "f1": 0.9365212998821351,
+   "true_positives": 5562,
+   "false_positives": 374,
+   "false_negatives": 380
+  },
+  "with_dedup": {
+   "precision": 0.9446525885558583,
+   "recall": 0.9335240659710535,
+   "f1": 0.9390553580497715,
+   "true_positives": 5547,
+   "false_positives": 325,
+   "false_negatives": 395
+  },
+  "f1_gain_from_dedup": 0.0025340581676364105,
+  "examples": [
+   {
+    "sentence_id": 11,
+    "sentence": "Derbyshire kept up the hunt for their first championship title since 1936 by reducing Worcestershire to 133 for five in their second innings , still 100 runs away from avoiding an innings defeat .",
+    "mention": "Derbyshire",
+    "probability_per_label": {
+     "ORG": 0.9976438215165229,
+     "PER": 0.9998788943682352
+    },
+    "gold_labels": [
+     "ORG"
+    ],
+    "kept": "PER"
+   },
+   {
+    "sentence_id": 288,
+    "sentence": "O'Brien , a winner two weeks ago in New Haven for his first pro title , served for the match at 5-4 in the third set before Washington came charging back .",
+    "mention": "Washington",
+    "probability_per_label": {
+     "PER": 0.9975598639775157,
+     "LOC": 0.9997970226403592
+    },
+    "gold_labels": [
+     "PER"
+    ],
+    "kept": "LOC"
+   },
+   {
+    "sentence_id": 292,
+    "sentence": "The fifth set stayed on serve until the sixth game , when Washington , after saving one break point with a forehand winner down the line , netted a backhand to give O'Brien a 4-2 lead .",
+    "mention": "Washington",
+    "probability_per_label": {
+     "PER": 0.9997821210394089,
+     "LOC": 0.9997822430779238
+    },
+    "gold_labels": [
+     "PER"
+    ],
+    "kept": "LOC"
+   },
+   {
+    "sentence_id": 293,
+    "sentence": "The Texan blasted in two aces to hold serve at 5-2 and then converted his eighth match point for victory when Washington found the net with another backhand from 40-0 .",
+    "mention": "Texan",
+    "probability_per_label": {
+     "ORG": 0.9991259820957034,
+     "MISC": 0.9996992023911335
+    },
+    "gold_labels": [
+     "MISC"
+    ],
+    "kept": "MISC"
+   },
+   {
+    "sentence_id": 561,
+    "sentence": "UEFA came down heavily on Belgian club Standard Liege on Friday for \" disgraceful behaviour \" in an Intertoto final match against Karlsruhe of Germany .",
+    "mention": "Karlsruhe",
+    "probability_per_label": {
+     "ORG": 0.817689640937348,
+     "LOC": 0.5773096713596589
+    },
+    "gold_labels": [
+     "ORG"
+    ],
+    "kept": "ORG"
+   },
+   {
+    "sentence_id": 571,
+    "sentence": "Atlanta Games silver medal winner Edwards has called on other leading athletes to take part in the Sarajevo meeting -- a goodwill gesture towards Bosnia as it recovers from the war in the Balkans -- two days after the grand prix final in Milan .",
+    "mention": "Atlanta Games",
+    "probability_per_label": {
+     "MISC": 0.6003090821867478,
+     "LOC": 0.7814954228312382
+    },
+    "gold_labels": [
+     "MISC"
+    ],
+    "kept": "LOC"
+   },
+   {
+    "sentence_id": 654,
+    "sentence": "Comelf , based in the central Transylvanian town of Bistrita , manufactures water purification equipment , machinery for the thermal power sector and other equipment .",
+    "mention": "Comelf",
+    "probability_per_label": {
+     "ORG": 0.9982876153501615,
+     "LOC": 0.7528405652921778
+    },
+    "gold_labels": [
+     "ORG"
+    ],
+    "kept": "ORG"
+   },
+   {
+    "sentence_id": 714,
+    "sentence": "One U.S. firm bought 35,000 September 97 mid-curve put options at a strike price of 93.25 to 93.30 in the last two sessions , while a French firm bought 4,000 September 93.30 to 93.32 put spreads .",
+    "mention": "U.S.",
+    "probability_per_label": {
+     "MISC": 0.9876851835201382,
+     "LOC": 0.9995029729305488
+    },
+    "gold_labels": [
+     "LOC"
+    ],
+    "kept": "LOC"
+   },
+   {
+    "sentence_id": 765,
+    "sentence": "The September Bund future on the London International Financial Futures and Options Exchange ( LIFFE ) was trading at 97.18 , down 0.20 from Thursday 's settlement price .",
+    "mention": "Bund",
+    "probability_per_label": {
+     "ORG": 0.855456262587814,
+     "MISC": 0.9939340728866778
+    },
+    "gold_labels": [],
+    "kept": "MISC"
+   },
+   {
+    "sentence_id": 773,
+    "sentence": "UNITED STATES - Prices of U.S. Treasury securities were trading sharply lower near midday after a surprisingly strong Chicago Purchasing Managers ' report shook the markets ahead of the long Labour Day weekend .",
+    "mention": "U.S. Treasury",
+    "probability_per_label": {
+     "ORG": 0.9740253171133055,
+     "MISC": 0.9414937297114687
+    },
+    "gold_labels": [
+     "ORG"
+    ],
+    "kept": "ORG"
+   }
+  ]
+ },
+ "padellm_together_masked_dev_full": {
+  "multi_label_mentions": 56,
+  "predictions_involved": 116,
+  "sentences_affected": 53,
+  "label_pairs": {
+   "LOC+MISC": 16,
+   "MISC+ORG": 15,
+   "LOC+ORG": 14,
+   "ORG+PER": 6,
+   "LOC+PER": 3,
+   "MISC+PER": 2
+  },
+  "outcomes": {
+   "de-dup kept a wrong label": 17,
+   "de-dup kept the correct label": 36,
+   "no predicted label is correct": 3
+  },
+  "without_dedup": {
+   "precision": 0.9377010326730997,
+   "recall": 0.9321777179400875,
+   "f1": 0.934931217824289,
+   "true_positives": 5539,
+   "false_positives": 368,
+   "false_negatives": 403
+  },
+  "with_dedup": {
+   "precision": 0.9439316239316239,
+   "recall": 0.9293167283742848,
+   "f1": 0.9365671641791046,
+   "true_positives": 5522,
+   "false_positives": 328,
+   "false_negatives": 420
+  },
+  "f1_gain_from_dedup": 0.001635946354815565,
+  "examples": [
+   {
+    "sentence_id": 288,
+    "sentence": "O'Brien , a winner two weeks ago in New Haven for his first pro title , served for the match at 5-4 in the third set before Washington came charging back .",
+    "mention": "Washington",
+    "probability_per_label": {
+     "PER": 0.9999119112946089,
+     "LOC": 0.9999367028710405
+    },
+    "gold_labels": [
+     "PER"
+    ],
+    "kept": "LOC"
+   },
+   {
+    "sentence_id": 293,
+    "sentence": "The Texan blasted in two aces to hold serve at 5-2 and then converted his eighth match point for victory when Washington found the net with another backhand from 40-0 .",
+    "mention": "Washington",
+    "probability_per_label": {
+     "PER": 0.9997164617356212,
+     "LOC": 0.9996532041813766
+    },
+    "gold_labels": [
+     "PER"
+    ],
+    "kept": "PER"
+   },
+   {
+    "sentence_id": 321,
+    "sentence": "NFL AMERICAN FOOTBALL-RANDALL CUNNINGHAM RETIRES .",
+    "mention": "AMERICAN FOOTBALL-RANDALL CUNNINGHAM",
+    "probability_per_label": {
+     "PER": 0.551991282923007,
+     "MISC": 0.9291063596138719
+    },
+    "gold_labels": [],
+    "kept": "MISC"
+   },
+   {
+    "sentence_id": 328,
+    "sentence": "\" Randall was one of the most exciting quarterbacks in NFL history , \" said Eagles owner Jeffrey Lurie . \"",
+    "mention": "Randall",
+    "probability_per_label": {
+     "ORG": 0.9990473658858197,
+     "PER": 0.9997983299313313
+    },
+    "gold_labels": [
+     "PER"
+    ],
+    "kept": "PER"
+   },
+   {
+    "sentence_id": 571,
+    "sentence": "Atlanta Games silver medal winner Edwards has called on other leading athletes to take part in the Sarajevo meeting -- a goodwill gesture towards Bosnia as it recovers from the war in the Balkans -- two days after the grand prix final in Milan .",
+    "mention": "Atlanta Games",
+    "probability_per_label": {
+     "MISC": 0.9645685263755536,
+     "LOC": 0.9112969548154323
+    },
+    "gold_labels": [
+     "MISC"
+    ],
+    "kept": "MISC"
+   },
+   {
+    "sentence_id": 654,
+    "sentence": "Comelf , based in the central Transylvanian town of Bistrita , manufactures water purification equipment , machinery for the thermal power sector and other equipment .",
+    "mention": "Comelf",
+    "probability_per_label": {
+     "ORG": 0.9964665348451812,
+     "LOC": 0.9898631277366478
+    },
+    "gold_labels": [
+     "ORG"
+    ],
+    "kept": "ORG"
+   },
+   {
+    "sentence_id": 710,
+    "sentence": "U.S. debt futures finished a shortened pre-holiday session sharply lower , as the markets were shaken by a stronger than expected rise in the August National Association of Purchasing Management ( NAPM ) index for the Chicago area , traders and analysts said .",
+    "mention": "National Association of Purchasing Management",
+    "probability_per_label": {
+     "ORG": 0.9978158687810145,
+     "MISC": 0.942189081105332
+    },
+    "gold_labels": [
+     "ORG"
+    ],
+    "kept": "ORG"
+   },
+   {
+    "sentence_id": 773,
+    "sentence": "UNITED STATES - Prices of U.S. Treasury securities were trading sharply lower near midday after a surprisingly strong Chicago Purchasing Managers ' report shook the markets ahead of the long Labour Day weekend .",
+    "mention": "U.S. Treasury",
+    "probability_per_label": {
+     "ORG": 0.9392052256945187,
+     "MISC": 0.9722513272329029
+    },
+    "gold_labels": [
+     "ORG"
+    ],
+    "kept": "MISC"
+   },
+   {
+    "sentence_id": 787,
+    "sentence": "The Briton , who lost his World Boxing Council ( WBC ) title to Mike Tyson in March , said : \" I was in shock as soon as he told me and it still has n't really sunk in .",
+    "mention": "World Boxing Council",
+    "probability_per_label": {
+     "ORG": 0.9956577596639168,
+     "MISC": 0.9512132384172386
+    },
+    "gold_labels": [
+     "ORG"
+    ],
+    "kept": "ORG"
+   },
+   {
+    "sentence_id": 821,
+    "sentence": "The government of Chad has closed N'Djamena University after two days of protests over grant arrears in which Education Minister Nagoum Yamassoum was held hostage for four hours , state radio said on Friday .",
+    "mention": "N'Djamena University",
+    "probability_per_label": {
+     "ORG": 0.9907067726267871,
+     "LOC": 0.9436166489330317
+    },
+    "gold_labels": [
+     "ORG"
+    ],
+    "kept": "ORG"
+   }
+  ]
+ },
+ "onestep_dev_full": {
+  "multi_label_mentions": 69,
+  "label_pairs": {
+   "ORG+PER": 22,
+   "LOC+ORG": 15,
+   "MISC+ORG": 14,
+   "LOC+MISC": 13,
+   "LOC+PER": 4,
+   "MISC+PER": 1
+  },
+  "outcomes": {
+   "one label is correct": 66,
+   "no predicted label is correct": 3
+  },
+  "note": "no probabilities, so no de-dup; every multi-label mention gives at least one FP"
+ }
+}
