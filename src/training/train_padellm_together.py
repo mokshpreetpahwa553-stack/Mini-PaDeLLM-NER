@@ -37,7 +37,7 @@ from src.data.padellm_databuilder_and_counter_together import build_padellm_toge
 
 import argparse
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer,Trainer,TrainingArguments,DataCollatorForSeq2Seq
+from transformers import AutoModelForCausalLM, AutoTokenizer,Trainer,TrainingArguments,DataCollatorForSeq2Seq,set_seed
 from peft import LoraConfig, get_peft_model
 from torch.utils.data import Dataset
 from datasets import load_dataset
@@ -218,12 +218,17 @@ def main():
   
     parser.add_argument("--max_steps", type=int, default=-1)
 
+    #seed for LoRA init and data order, default 42 = Hugging Face default (my first runs used it for the data order)
+    parser.add_argument("--seed", type=int, default=42)
+
     parser.add_argument("--mask_template", 
         action="store_true",
         help="mask the loss on the <mention n> template tokens (paper's 'loss ignoring' ablation)")
 
 
     args=parser.parse_args()
+    #set before loading the model, so the LoRA weights also start from this seed
+    set_seed(args.seed)
     model, tokenizer = load_model_and_tokenizer(args.model_name)
 
 
@@ -252,6 +257,7 @@ def main():
     remove_unused_columns=False,
     dataloader_num_workers=0,
     max_steps=args.max_steps,
+    seed=args.seed,
     num_train_epochs=args.num_epochs
 )
 

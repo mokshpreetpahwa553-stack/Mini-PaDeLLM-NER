@@ -64,7 +64,8 @@ In short:
   mentions and those mentions are never generated.
 - PaDeLLM built in the paper's own format (one model for counting and
   mentions) gets 93.91 F1 on dev, 1.9 points above my two-adapter PaDeLLM and
-  above AutoReg-Struct, like in the paper. It is also the fastest method in
+  about the same as AutoReg-Struct (+0.45, within noise in a paired
+  bootstrap). It is also the fastest method in
   the Multi setting (240.0 ms, 5.37× faster than AutoReg-Struct).
 - OneStep (one sequence per label, labels in parallel) is as fast as PaDeLLM
   on one GPU and has the best F1 on dev (94.93). PaDeLLM is only faster in
@@ -77,8 +78,12 @@ In short:
   mentions: with 3 or more mentions under one label it is 2.3× faster
   (Multi), with at most 1 per label OneStep is faster (Analysis A).
 - Removing a mention predicted under two labels (de-duplication) helps a
-  little, +0.2 F1 (Analysis C). About 12 to 22% of the errors I checked are
+  little, +0.2 F1, and a paired bootstrap shows this small gain is real
+  (Analysis C, Paired Bootstrap). About 12 to 22% of the errors I checked are
   problems in the gold annotation, not in the model (Analysis B).
+- A paired bootstrap on dev says OneStep's lead over the joint PaDeLLM
+  (+1.03 F1) is real for these sentences, but the joint PaDeLLM's lead over
+  AutoReg-Struct and the loss-masking difference are within noise.
 
 Full details are in "PaDeLLM Evaluation on Dev", "Latency Harness",
 "OneStep Full Training and Evaluation" and "Analyses" below.
@@ -101,6 +106,7 @@ Every number in the tables above comes from one of these files:
 | All 7 latency runs, 200 sentences, one session (26 Dec, the summary table) | `results/analysis/*_200_*metrics.json`, `results/analysis/autoreg_200_latency.json` | `results/analysis/*_200_*` and one `_sentences.jsonl` per run |
 | PaDeLLM full dev reruns with per-sentence records (two adapters, joint, joint masked) | `results/analysis/*_dev_full_metrics.json` | `results/analysis/*_dev_full.json`, `*_dev_full_sentences.jsonl` |
 | Analyses A, B, C | `results/analysis/analysis_a_latency_vs_mentions.json`, `analysis_b_errors.json`, `analysis_c_deduplication.json` | figure `results/analysis/latency_vs_mentions.png` |
+| Paired bootstrap (dev) | `results/analysis/bootstrap_dev.json` | – |
 
 Trained LoRA adapters: `results/training_autoreg_struct`, `results/training_padellm_counter`, `results/training_padellm_data_builder/tinyllama_padellm_v1`, `results/training_onestep` and `results/training_padellm_together`.
 
@@ -1254,6 +1260,8 @@ Sanity checks: TP + FN = 393, the same as the other methods, and Batch and Multi
 
 **3. Built the paper's way, PaDeLLM beats AutoReg-Struct** (93.91 vs 93.45), which matches the direction of the paper. My two-adapter PaDeLLM did not.
 
+Update (paired bootstrap on dev): +0.45 F1 is within noise (95% interval −0.23 to +1.08), so I can only say the joint PaDeLLM matches AutoReg-Struct, not that it beats it. See "Paired Bootstrap (Dev)" at the end.
+
 **4. OneStep is still the most accurate** (94.93). So at my scale (1.1B with LoRA), OneStep beats PaDeLLM even when PaDeLLM is built the paper's way. This is different from the paper, where OneStep is below PaDeLLM.
 
 **5. The gain is not only from better counting.** Label count accuracy only goes up by 0.5 points (96.9% vs 96.5%), but recall goes up by 2.9 points. My guess is that the mention step seeing the predicted count (`...<num>2\n<mention 2>`), and one model learning both jobs, also helps the mentions themselves. I have not proven this yet: it would need the false negatives split into mentions missed because of undercounting and mentions with the wrong text.
@@ -1319,6 +1327,8 @@ Masked model: TP 5522, FP 328, FN 420 (TP + FN = 5,942).
 **2. This matches the paper,** which calls the effect of ignoring the template loss negligible.
 
 **3. The difference is too small to call real.** Each model comes from one training run, and −0.25 F1 is within the difference I would expect between two runs of the same model. So my conclusion is that masking the template loss neither helps nor hurts at my scale.
+
+Update (paired bootstrap on dev): the bootstrap agrees, +0.25 F1 is within noise (95% interval −0.24 to +0.71). It only covers which sentences are in dev, not a second training run, but I did not train another seed for this comparison because the gap is already within noise and the paper found the same.
 
 ## Analyses (Days 19 to 21)
 
@@ -1491,3 +1501,47 @@ OneStep has the same problem (69 mentions under two labels on full dev, 66 of th
 **3. So de-duplication helps a little, in all three models:** +0.16 to +0.25 F1. It raises precision by about 0.6 to 0.8 points and costs about 0.3 points of recall.
 
 **4. The probability is not a very good judge.** Both labels often have a probability close to 1.0 (`FTSE`: both 1.0), because each label is generated separately and the model is sure in both. A judge that looks at both labels together would need another model call, which is against the idea of PaDeLLM.
+
+## Paired Bootstrap (Dev)
+
+My F1 differences come from one dev set. A paired bootstrap checks whether a difference would still be there with other sentences of the same kind, or whether it could just be luck.
+
+How it works:
+
+1. For every model and every sentence I keep TP, FP and FN.
+2. I pick 3,250 sentences at random **with replacement** (a sentence can come twice or not at all) and compute the F1 of both models on these sentences. **Both models get the same sentences**, that is what makes it paired.
+3. I do this 1,000 times (seed 42) and keep the difference in F1 every time.
+4. The 95% interval is the 2.5th to the 97.5th percentile of the 1,000 differences. If it does not include 0, the difference is real for this kind of data. If it does, it is within noise.
+
+Before the bootstrap the script checks that every model has the same 3,250 sentences and 5,942 gold mentions, and that the F1 on all sentences is exactly the one I reported before (93.45, 94.93, 91.99, 93.91, 93.66, and the de-dup-off versions 91.82, 93.65, 93.49).
+
+```bash
+python -m src.evaluation.paired_bootstrap
+```
+
+### Results
+
+| Comparison (A vs B) | F1 A − B | 95% interval | B at least as good | Verdict |
+|---|---|---|---|---|
+| PaDeLLM joint vs PaDeLLM two adapters | +1.91 | +1.35 to +2.48 | 0.0% | real |
+| OneStep vs PaDeLLM joint | +1.03 | +0.35 to +1.75 | 0.1% | real |
+| OneStep vs AutoReg-Struct | +1.48 | +0.69 to +2.36 | 0.0% | real |
+| PaDeLLM joint vs AutoReg-Struct | +0.45 | −0.23 to +1.08 | 11.7% | within noise |
+| PaDeLLM joint vs joint masked | +0.25 | −0.24 to +0.71 | 16.2% | within noise |
+| De-dup on vs off (two adapters) | +0.18 | +0.05 to +0.31 | 0.5% | real |
+| De-dup on vs off (joint) | +0.25 | +0.14 to +0.38 | 0.0% | real |
+| De-dup on vs off (joint masked) | +0.16 | +0.04 to +0.28 | 0.6% | real |
+
+"B at least as good" is how often B had the same or a higher F1 in the 1,000 samples.
+
+### What I found
+
+**1. The paper's format really is better than my two-adapter design** (+1.91, interval far from 0).
+
+**2. OneStep really is better than the joint PaDeLLM on dev** (+1.03, interval +0.35 to +1.75). This is my main result that is different from the paper.
+
+**3. "PaDeLLM beats AutoReg-Struct" is not supported.** +0.45 is within noise, so the joint PaDeLLM only matches AutoReg-Struct.
+
+**4. The smallest gap is real, and a bigger one is not.** De-dup on vs off is only +0.16 to +0.25, but it is real in all three models. Joint vs joint masked is +0.25 and within noise. The reason is pairing: with and without de-dup the predictions are the same in about 3,190 of 3,250 sentences, so in every sample these sentences cancel out and only the ~60 changed sentences can move the difference. The masked model is a different trained model with different predictions in many sentences, which adds a lot of noise.
+
+**5. What the bootstrap does not cover.** It only covers which sentences are in the dev set, not training: another training run (seed) of the same model could give a different F1. And I used dev to develop everything (fixes, error analysis), so these are not my final numbers. The final bootstrap will be on the test set, and for the closest real difference (OneStep vs joint PaDeLLM) I train a second seed of both models.

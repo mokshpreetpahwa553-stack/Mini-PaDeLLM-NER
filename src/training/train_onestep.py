@@ -36,7 +36,7 @@
 
 import argparse
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer,Trainer,TrainingArguments,DataCollatorForSeq2Seq
+from transformers import AutoModelForCausalLM, AutoTokenizer,Trainer,TrainingArguments,DataCollatorForSeq2Seq,set_seed
 from peft import LoraConfig, get_peft_model
 from torch.utils.data import Dataset
 from src.data.onestep_data_builder import build_onestep_examples
@@ -185,8 +185,13 @@ def main():
   
     parser.add_argument("--max_steps", type=int, default=-1)
 
+    #seed for LoRA init and data order, default 42 = Hugging Face default (my first runs used it for the data order)
+    parser.add_argument("--seed", type=int, default=42)
+
 
     args=parser.parse_args()
+    #set before loading the model, so the LoRA weights also start from this seed
+    set_seed(args.seed)
     model, tokenizer = load_model_and_tokenizer(args.model_name)
 
 
@@ -209,12 +214,13 @@ def main():
     learning_rate=1e-4,
     logging_steps=100,
     save_strategy="steps",
-    save_steps=500,
+    save_steps=5000,    #every 5000 steps: saving more often to Google Drive in Colab lost checkpoints (Drive could not keep up)
     save_total_limit=3,
     report_to=[],
     remove_unused_columns=False,
     dataloader_num_workers=0,
     max_steps=args.max_steps,
+    seed=args.seed,
 )
 
     trainer = Trainer(

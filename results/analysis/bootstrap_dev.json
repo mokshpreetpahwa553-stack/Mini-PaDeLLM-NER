@@ -1,0 +1,90 @@
+[
+ {
+  "observed_difference": 0.019123792609223922,
+  "ci_95_lower": 0.013547858669680446,
+  "ci_95_upper": 0.024836225418020774,
+  "fraction_b_at_least_as_good": 0.0,
+  "within_noise": false,
+  "num_samples": 1000,
+  "seed": 42,
+  "model_a": "PaDeLLM joint",
+  "model_b": "PaDeLLM two-adapter"
+ },
+ {
+  "observed_difference": 0.010274378060168732,
+  "ci_95_lower": 0.0035235860140397923,
+  "ci_95_upper": 0.017479766580516087,
+  "fraction_b_at_least_as_good": 0.001,
+  "within_noise": false,
+  "num_samples": 1000,
+  "seed": 42,
+  "model_a": "OneStep",
+  "model_b": "PaDeLLM joint"
+ },
+ {
+  "observed_difference": 0.004542685826604331,
+  "ci_95_lower": -0.002255162142006939,
+  "ci_95_upper": 0.010830507103917641,
+  "fraction_b_at_least_as_good": 0.117,
+  "within_noise": true,
+  "num_samples": 1000,
+  "seed": 42,
+  "model_a": "PaDeLLM joint",
+  "model_b": "AutoReg-Struct"
+ },
+ {
+  "observed_difference": 0.0024881938706668993,
+  "ci_95_lower": -0.00244969576476306,
+  "ci_95_upper": 0.007084488722528537,
+  "fraction_b_at_least_as_good": 0.162,
+  "within_noise": true,
+  "num_samples": 1000,
+  "seed": 42,
+  "model_a": "PaDeLLM joint",
+  "model_b": "PaDeLLM joint masked"
+ },
+ {
+  "observed_difference": 0.014817063886773063,
+  "ci_95_lower": 0.006884106970941883,
+  "ci_95_upper": 0.02364230957301705,
+  "fraction_b_at_least_as_good": 0.0,
+  "within_noise": false,
+  "num_samples": 1000,
+  "seed": 42,
+  "model_a": "OneStep",
+  "model_b": "AutoReg-Struct"
+ },
+ {
+  "observed_difference": 0.001762120050959215,
+  "ci_95_lower": 0.00048150971779825635,
+  "ci_95_upper": 0.003102258239524036,
+  "fraction_b_at_least_as_good": 0.005,
+  "within_noise": false,
+  "num_samples": 1000,
+  "seed": 42,
+  "model_a": "PaDeLLM two-adapter",
+  "model_b": "PaDeLLM two-adapter (no de-dup)"
+ },
+ {
+  "observed_difference": 0.0025340581676364105,
+  "ci_95_lower": 0.0013549892514974626,
+  "ci_95_upper": 0.0038151353540569755,
+  "fraction_b_at_least_as_good": 0.0,
+  "within_noise": false,
+  "num_samples": 1000,
+  "seed": 42,
+  "model_a": "PaDeLLM joint",
+  "model_b": "PaDeLLM joint (no de-dup)"
+ },
+ {
+  "observed_difference": 0.001635946354815565,
+  "ci_95_lower": 0.000384736383862494,
+  "ci_95_upper": 0.0027742720227573736,
+  "fraction_b_at_least_as_good": 0.006,
+  "within_noise": false,
+  "num_samples": 1000,
+  "seed": 42,
+  "model_a": "PaDeLLM joint masked",
+  "model_b": "PaDeLLM joint masked (no de-dup)"
+ }
+]
